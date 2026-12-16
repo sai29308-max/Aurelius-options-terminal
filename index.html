@@ -1,1 +1,3142 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelius AI | Options Intelligence &amp; Strategy Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #0b0e14;
+      --bg-surface: #12161f;
+      --bg-elevated: #171c28;
+      --bg-header: rgba(11, 14, 20, 0.96);
+      --bg-input: #141923;
+      --bg-hover: #1d2433;
+      --bg-active: rgba(59, 130, 246, 0.16);
+      --bg-atm: rgba(212, 175, 55, 0.12);
+      --border: #232a3a;
+      --border-strong: #323c52;
+      --text-main: #e6ecf5;
+      --text-muted: #8b96ab;
+      --accent: #3b82f6;
+      --accent-soft: #60a5fa;
+      --gold: #d4af37;
+      --gold-soft: #ebd073;
+      --green: #22c55e;
+      --green-soft: #4ade80;
+      --red: #ef4444;
+      --red-soft: #f87171;
+      --chart-bg: #12161f;
+      --chart-grid: #1e2534;
+      --chart-text: #8b96ab;
+      --chart-border: #2a3347;
+    }
 
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-base: #f3f5f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-header: rgba(255, 255, 255, 0.96);
+      --bg-input: #f8fafc;
+      --bg-hover: #eef2f8;
+      --bg-active: rgba(37, 99, 235, 0.12);
+      --bg-atm: rgba(184, 139, 30, 0.12);
+      --border: #dce2ec;
+      --border-strong: #c5cedd;
+      --text-main: #111827;
+      --text-muted: #5b677d;
+      --accent: #2563eb;
+      --accent-soft: #1d4ed8;
+      --gold: #b5891b;
+      --gold-soft: #966f10;
+      --green: #15803d;
+      --green-soft: #16a34a;
+      --red: #dc2626;
+      --red-soft: #ef4444;
+      --chart-bg: #ffffff;
+      --chart-grid: #e8edf5;
+      --chart-text: #475569;
+      --chart-border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Inter, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-main);
+      margin: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .app-header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+
+    .muted { color: var(--text-muted); }
+    .green { color: var(--green-soft); }
+    .red { color: var(--red-soft); }
+    .gold { color: var(--gold-soft); }
+    .blue { color: var(--accent-soft); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #b8891f, #e5c45b);
+      color: #0b0e14;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.08); }
+
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .nav-tab {
+      position: relative;
+      padding: 16px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--text-main); }
+    .nav-tab.active {
+      color: var(--accent-soft);
+      border-bottom-color: var(--accent);
+    }
+
+    .sub-tab {
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sub-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .strategy-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .strategy-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+    .strategy-card.active {
+      border-color: var(--accent);
+      background: var(--bg-active);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .badge-buy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.22);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      cursor: pointer;
+    }
+    .badge-sell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      cursor: pointer;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    input[type="range"] {
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    tr:hover td { background: var(--bg-hover); }
+    tr.atm-row td { background: var(--bg-atm); }
+
+    canvas { width: 100%; height: 100%; display: block; }
+    .tv-pane { width: 100%; height: 100%; min-width: 0; }
+
+    .stage-3d {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 25%, rgba(34, 197, 94, 0.09), transparent 65%),
+        radial-gradient(ellipse 65% 45% at 80% 75%, rgba(59, 130, 246, 0.11), transparent 60%),
+        #070a10;
+      color: #e6ecf5;
+    }
+
+    .canvas-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    .canvas-backdrop:active { cursor: grabbing; }
+
+    .hud-glass {
+      background: linear-gradient(145deg, rgba(16, 22, 33, 0.86), rgba(9, 13, 21, 0.90));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.72);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+
+    .inline-notice {
+      border: 1px solid var(--accent);
+      background: var(--bg-active);
+      color: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================= -->
+  <!-- STAGE 1: 3D VOLATILITY PORTAL & OPTIONS INTELLIGENCE INTRO (FIRST VIEW) -->
+  <!-- ======================================================================= -->
+  <section id="stage3DIntro" class="stage-3d flex flex-col justify-between p-5 md:p-9">
+    <div id="intro3DCanvasHost" class="canvas-backdrop" aria-hidden="true"></div>
+
+    <!-- Top Portal Bar -->
+    <div class="relative z-10 max-w-[1440px] w-full mx-auto flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="live-dot"></span>
+        <span class="font-bold tracking-[0.22em] text-sm text-emerald-400">AURELIUS</span>
+        <span class="text-xs text-slate-400 hidden sm:inline">· 3D VOLATILITY PORTAL &amp; OPTIONS TERMINAL</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="regimePillStatus" class="text-[11px] font-mono px-3 py-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 text-emerald-300">
+          VOLATILITY SURFACE · CALM CONTANGO
+        </span>
+        <button id="skipIntroToLogin" type="button" class="chip !bg-white/5 !border-white/15 !text-slate-200 text-xs">
+          Skip to Login →
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Hero + Regime Telemetry Cards (Inspired by Aurelius 3D Portal) -->
+    <div class="relative z-10 max-w-[1440px] w-full mx-auto grid lg:grid-cols-12 gap-8 items-center my-auto py-10">
+      <div class="lg:col-span-7 space-y-5">
+        <p class="text-xs font-mono tracking-[0.24em] text-sky-400 uppercase">Quantitative Derivatives Engine</p>
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.06] tracking-tight text-white">
+          Options Intelligence &amp; <span class="text-emerald-400">Regime Analytics</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-7 max-w-xl">
+          Interactive 3D volatility surface and real-time multi-leg expiry payoff simulator for Indian index options (NIFTY, BANKNIFTY, FINNIFTY, SENSEX). Drag anywhere to orbit the 3D manifold.
+        </p>
+
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button type="button" data-regime="normal" class="regime-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-emerald-400/60 bg-emerald-500/20 text-emerald-300">
+            Normal Regime (1.0x)
+          </button>
+          <button type="button" data-regime="expansion" class="regime-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-white/15 bg-white/5 text-slate-300">
+            Vol Expansion (1.8x)
+          </button>
+          <button type="button" data-regime="pin" class="regime-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-white/15 bg-white/5 text-slate-300">
+            Gamma Pin (0.5x)
+          </button>
+        </div>
+
+        <div class="pt-4 flex flex-wrap items-center gap-3">
+          <button id="enterLoginFrom3D" type="button" class="btn-gold text-sm !px-7 !py-3.5 shadow-xl">
+            Enter Secure Login Portal →
+          </button>
+          <span class="text-xs text-slate-400 font-mono">Step 1 of 4 · 3D Engine Active</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+        <div class="hud-glass rounded-2xl p-5">
+          <p class="text-[11px] font-mono text-slate-400 tracking-wider">IV RANK (30D)</p>
+          <p id="portalIvRank" class="text-2xl sm:text-3xl font-bold mt-2 mono text-white">68.4%</p>
+          <p id="portalIvNote" class="text-xs text-emerald-400 mt-1.5">+4.2% Term Contango</p>
+        </div>
+        <div class="hud-glass rounded-2xl p-5">
+          <p class="text-[11px] font-mono text-slate-400 tracking-wider">NET GAMMA EXPOSURE</p>
+          <p id="portalGex" class="text-2xl sm:text-3xl font-bold mt-2 mono text-white">+₹2,840 Cr</p>
+          <p id="portalGexNote" class="text-xs text-sky-400 mt-1.5">Positive Pinning Regime</p>
+        </div>
+        <div class="hud-glass rounded-2xl p-5">
+          <p class="text-[11px] font-mono text-slate-400 tracking-wider">SKEW (25Δ P/C)</p>
+          <p id="portalSkew" class="text-2xl sm:text-3xl font-bold mt-2 mono text-white">1.18x</p>
+          <p class="text-xs text-amber-300 mt-1.5">Tail Hedging Elevated</p>
+        </div>
+        <div class="hud-glass rounded-2xl p-5">
+          <p class="text-[11px] font-mono text-slate-400 tracking-wider">PROBABILITY ENGINE</p>
+          <p class="text-2xl sm:text-3xl font-bold mt-2 mono text-white">0.42 ms</p>
+          <p class="text-xs text-emerald-400 mt-1.5">Black-Scholes POP Ready</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Footer Strip -->
+    <div class="relative z-10 max-w-[1440px] w-full mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-white/10 pt-3">
+      <span>AURELIUS OPTIONS INTELLIGENCE TERMINAL · NSE/BSE SIMULATED DATA</span>
+      <span>THREE.JS 3D ENGINE · BLACK-SCHOLES PROBABILITY MODEL</span>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- STAGE 2: 3D BUY / SELL & OPTION CHAIN ANIMATED LOGIN PAGE               -->
+  <!-- ======================================================================= -->
+  <section id="stageLogin" class="hidden stage-3d flex items-center justify-center px-4 py-10">
+    <div id="login3DCanvasHost" class="canvas-backdrop" aria-hidden="true"></div>
+
+    <!-- Top Live 3D Order Flow Telemetry -->
+    <div class="pointer-events-none absolute top-4 left-4 right-4 z-10 max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="hud-glass rounded-xl px-3.5 py-2 flex items-center gap-2 text-[11px]">
+        <span class="live-dot"></span>
+        <span class="font-semibold text-slate-300">3D ORDER FLOW:</span>
+        <span id="login3DActionTicker" class="mono text-amber-300">BUY CLICK · Opening Option Chain NIFTY 25,650 CE</span>
+      </div>
+      <div class="hud-glass rounded-xl px-3.5 py-2 hidden sm:flex items-center gap-3 text-[11px] mono">
+        <span class="text-emerald-400">▲ BUY FLOW</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-rose-400">▼ SELL FLOW</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-amber-300">⌘ OPTION CHAIN 3D</span>
+      </div>
+    </div>
+
+    <!-- Centered Login Card -->
+    <div class="hud-glass rounded-3xl p-6 sm:p-8 w-full max-w-md relative z-20">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-black grid place-items-center text-xl font-black">A</div>
+          <div>
+            <div class="font-bold tracking-wider text-sm">AURELIUS <span class="text-amber-300">AI</span></div>
+            <div class="text-[10px] text-slate-400 mono">STEP 2 OF 4 · SECURE ACCESS</div>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] mono px-2.5 py-1 rounded-full border border-amber-400/30 text-amber-300">Python + NumPy Auth</span>
+          <div id="loginAttemptsBadge" class="text-[11px] text-slate-400 mt-1 mono">Attempts left: 3 / 3</div>
+        </div>
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-bold text-white">Sign in to <span class="text-amber-300">Aurelius</span></h2>
+      <p class="text-slate-400 text-xs mt-1.5 leading-5">
+        Enter your credentials to unlock the Website Info Hub, User Guide, Option Chain, Open Interest, and Probability Strategy Calculator.
+      </p>
+
+      <form id="loginForm" class="mt-5 space-y-3.5" novalidate>
+        <label class="block text-xs text-slate-300">Email Address
+          <input id="loginEmail" type="email" required placeholder="trader@aurelius.ai" autocomplete="email" class="w-full mt-1.5 !bg-slate-900/90 !border-slate-700 !text-white">
+        </label>
+        <label class="block text-xs text-slate-300">Phone Number (+91)
+          <input id="loginPhone" type="tel" required placeholder="+91 98765 43210" autocomplete="tel" class="w-full mt-1.5 !bg-slate-900/90 !border-slate-700 !text-white">
+        </label>
+        <label class="block text-xs text-slate-300">Password
+          <input id="loginPassword" type="password" required minlength="6" placeholder="Demo password: aurelius123" class="w-full mt-1.5 !bg-slate-900/90 !border-slate-700 !text-white">
+        </label>
+
+        <div id="loginNotice" class="inline-notice hidden" role="alert" aria-live="polite"></div>
+
+        <div class="flex gap-2 pt-1">
+          <button id="loginSubmitBtn" type="submit" class="btn-gold flex-1 text-sm">Verify &amp; Continue →</button>
+          <button id="fillDemoLoginBtn" type="button" class="chip !bg-slate-800 !border-slate-600 !text-slate-200 text-xs">Demo Fill</button>
+        </div>
+        <button id="resetAttemptsBtn" type="button" class="hidden w-full chip !bg-amber-500/10 !border-amber-400/40 !text-amber-300 text-xs">
+          ↻ Reset 3 Login Attempts (Demo)
+        </button>
+      </form>
+
+      <!-- Collapsible Python + NumPy 3-Attempt while-loop viewer -->
+      <div class="mt-4 pt-3.5 border-t border-white/10">
+        <button id="togglePyAuthBtn" type="button" class="w-full flex items-center justify-between text-[11px] text-slate-400 hover:text-slate-200">
+          <span>Inspect Python + NumPy 3-Attempt `while` Loop Auth Code</span>
+          <span id="pyAuthChevron">▾</span>
+        </button>
+        <pre id="pyAuthCodeBox" class="hidden mt-2 bg-slate-950/90 border border-slate-800 rounded-xl p-3 mono text-[10px] leading-5 overflow-x-auto text-slate-300"></pre>
+      </div>
+
+      <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+        <span>Demo password: <strong class="text-amber-300 mono">aurelius123</strong></span>
+        <button id="backTo3DIntro" type="button" class="text-sky-400 hover:underline">← Back to 3D Portal</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- STAGE 3: WEBSITE INFO & INTERACTIVE USER GUIDE HUB                      -->
+  <!-- ======================================================================= -->
+  <section id="stageInfoGuide" class="hidden min-h-screen px-4 sm:px-6 py-8">
+    <div class="max-w-6xl mx-auto space-y-8">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-black grid place-items-center font-black text-lg">A</div>
+          <div>
+            <div class="font-bold tracking-wider text-base">AURELIUS <span class="gold">AI</span></div>
+            <div class="text-[11px] muted">Step 3 of 4 · Platform Overview &amp; Beginner User Guide</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="launchTerminalFromInfoTop" type="button" class="btn-primary text-xs sm:text-sm">
+            Launch Options Analytics Terminal →
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Banner -->
+      <div class="surface rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="max-w-2xl">
+          <span class="text-xs mono uppercase tracking-[0.2em] blue">Institutional UI · Beginner Friendly</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold mt-2 leading-tight">
+            Understand Every Option Strategy, <span class="gold">Probability &amp; Payoff</span> Before You Trade.
+          </h2>
+          <p class="muted text-sm leading-7 mt-3">
+            Aurelius AI brings professional Indian F&amp;O analytics—Strategy Builder, Probability of Profit (POP), 1SD/2SD ranges, Open Interest buildup, FII/DII positioning, and live Option Chain—into one calm, zero-risk research workspace.
+          </p>
+        </div>
+        <div class="flex flex-col gap-2.5 shrink-0">
+          <button id="launchTerminalFromInfoHero" type="button" class="btn-gold text-sm !px-7 !py-3.5">
+            Open Analytics Terminal →
+          </button>
+          <span class="text-[11px] muted text-center mono">NIFTY · BANKNIFTY · FINNIFTY · SENSEX</span>
+        </div>
+      </div>
+
+      <!-- Visual Feature Grid (Inspired by Sensibull Home Cards) -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="surface rounded-2xl p-5 flex items-center gap-4 hover:border-blue-500/60 transition cursor-pointer" data-jump-tab="strategy">
+          <div class="elevated rounded-xl p-3 w-28 h-20 shrink-0 grid place-items-center">
+            <svg viewBox="0 0 90 50" class="w-full h-full">
+              <line x1="5" y1="28" x2="85" y2="28" stroke="#475569" stroke-dasharray="3 3" stroke-width="1"/>
+              <polyline points="8,40 32,40 54,12 82,12" fill="none" stroke="#22c55e" stroke-width="2.5"/>
+              <path d="M8,38 Q42,30 82,14" fill="none" stroke="#3b82f6" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-base">Strategy Builder &amp; Probability Calculator</h3>
+            <p class="muted text-xs leading-5 mt-1">24+ ready-made Bullish, Bearish, Neutral &amp; Volatility strategies with exact Black-Scholes POP, 1SD/2SD bands, Expiry + Target Date P&amp;L curves.</p>
+          </div>
+        </div>
+
+        <div class="surface rounded-2xl p-5 flex items-center gap-4 hover:border-blue-500/60 transition cursor-pointer" data-jump-tab="oi">
+          <div class="elevated rounded-xl p-3 w-28 h-20 shrink-0 flex items-end justify-center gap-1.5">
+            <div class="w-2.5 bg-emerald-400 rounded-t" style="height:55%"></div>
+            <div class="w-2.5 bg-rose-400 rounded-t" style="height:30%"></div>
+            <div class="w-2.5 bg-emerald-400 rounded-t" style="height:82%"></div>
+            <div class="w-2.5 bg-rose-400 rounded-t" style="height:70%"></div>
+            <div class="w-2.5 bg-emerald-400 rounded-t" style="height:40%"></div>
+            <div class="w-2.5 bg-rose-400 rounded-t" style="height:95%"></div>
+          </div>
+          <div>
+            <h3 class="font-bold text-base">Open Interest &amp; FII / DII Analysis</h3>
+            <p class="muted text-xs leading-5 mt-1">Strike-wise Call vs Put OI + Intraday OI Change, PCR, Max Pain, and institutional FII/Pro/Client sentiment bars.</p>
+          </div>
+        </div>
+
+        <div class="surface rounded-2xl p-5 flex items-center gap-4 hover:border-blue-500/60 transition cursor-pointer" data-jump-tab="chain">
+          <div class="elevated rounded-xl p-3 w-28 h-20 shrink-0 flex flex-col justify-center gap-1.5 text-[9px] mono">
+            <div class="flex justify-between"><span class="green">163.5</span><span class="gold">25600</span><span class="red">84.2</span></div>
+            <div class="flex justify-between bg-amber-500/15 px-1 rounded"><span class="green">122.0</span><span class="gold">25650</span><span class="red">114.6</span></div>
+            <div class="flex justify-between"><span class="green">89.4</span><span class="gold">25700</span><span class="red">151.8</span></div>
+          </div>
+          <div>
+            <h3 class="font-bold text-base">Interactive Option Chain</h3>
+            <p class="muted text-xs leading-5 mt-1">All CE &amp; PE strikes with OI, Delta, IV%, and one-click Buy / Sell buttons that feed directly into your Strategy &amp; Positions.</p>
+          </div>
+        </div>
+
+        <div class="surface rounded-2xl p-5 flex items-center gap-4 hover:border-blue-500/60 transition cursor-pointer" data-jump-tab="positions">
+          <div class="elevated rounded-xl p-3 w-28 h-20 shrink-0 flex flex-col justify-center gap-1 text-[10px] mono">
+            <div class="flex justify-between"><span class="blue">B 25500 PE</span><span class="green">+764</span></div>
+            <div class="flex justify-between"><span class="red">S 25700 PE</span><span class="red">-1,261</span></div>
+            <div class="border-t border-slate-700 pt-1 flex justify-between font-bold"><span>POP</span><span class="green">57%</span></div>
+          </div>
+          <div>
+            <h3 class="font-bold text-base">Live Positions &amp; Charts Studio</h3>
+            <p class="muted text-xs leading-5 mt-1">Track simulated multi-leg positions, profit/loss left, Greeks, plus IST candlestick charts with EMA 20/50/100, RSI &amp; MACD.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabbed Website Info & User Guide Section -->
+      <div class="surface rounded-2xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+          <h3 class="text-lg font-bold">📖 Interactive Website Info &amp; Beginner User Guide</h3>
+          <div class="flex flex-wrap gap-2" id="infoGuideTabs">
+            <button type="button" class="sub-tab active" data-info-tab="howto">1. How to Use</button>
+            <button type="button" class="sub-tab" data-info-tab="services">2. How We Help Users</button>
+            <button type="button" class="sub-tab" data-info-tab="importance">3. Importance &amp; Future Need</button>
+          </div>
+        </div>
+
+        <div id="infoTabContent" class="mt-5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- STAGE 4: MAIN OPTIONS INTELLIGENCE & STRATEGY TERMINAL (SENSIBULL UX)   -->
+  <!-- ======================================================================= -->
+  <div id="stageTerminal" class="hidden min-h-screen flex flex-col">
+    <!-- Top Institutional Header -->
+    <header class="sticky top-0 z-40 app-header">
+      <div class="max-w-[1680px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-3">
+        <!-- Brand + Active Module -->
+        <div class="flex items-center gap-3 py-2.5 shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-300 to-amber-600 text-black grid place-items-center font-black text-sm">A</div>
+          <div class="leading-tight">
+            <div class="font-bold tracking-wider text-sm">AURELIUS <span class="gold">AI</span></div>
+            <div id="headerModuleLabel" class="text-[10px] muted">Strategy Builder</div>
+          </div>
+        </div>
+
+        <!-- Primary Tabs (WAI-ARIA) -->
+        <nav id="terminalTabs" role="tablist" aria-label="Options Terminal Modules" class="flex items-center gap-1 overflow-x-auto">
+          <button type="button" role="tab" aria-selected="true" class="nav-tab active" data-tab="strategy">Strategy Builder</button>
+          <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="oi">Open Interest &amp; FII</button>
+          <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="chain">Option Chain</button>
+          <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="positions">Positions</button>
+          <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="charts">Charts</button>
+          <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="manual">📖 User Manual</button>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 py-2 shrink-0">
+          <button id="openInfoHubBtn" type="button" class="hidden md:inline-flex chip text-[11px]">Info Hub</button>
+          <button id="replay3DPortalBtn" type="button" class="hidden sm:inline-flex chip text-[11px]">◈ 3D Portal</button>
+          <button id="themeToggleBtn" type="button" class="chip !px-2.5" aria-label="Toggle light or dark mode">☀</button>
+          <button id="resetDemoBtn" type="button" class="btn-gold text-xs !px-3 !py-1.5">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Instrument Quick Strip -->
+    <div class="border-b border-[var(--border)] bg-[var(--bg-surface)]">
+      <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-[11px] muted uppercase tracking-wider" for="globalSymbolSelect">Index / Stock</label>
+          <select id="globalSymbolSelect" class="!py-1 !px-2.5 text-xs font-bold">
+            <option value="NIFTY">NIFTY</option>
+            <option value="BANKNIFTY">BANKNIFTY</option>
+            <option value="FINNIFTY">FINNIFTY</option>
+            <option value="SENSEX">SENSEX</option>
+            <option value="MIDCPNIFTY">MIDCPNIFTY</option>
+            <option value="RELIANCE">RELIANCE</option>
+            <option value="HDFCBANK">HDFCBANK</option>
+            <option value="TCS">TCS</option>
+          </select>
+          <span id="globalSpotBadge" class="mono text-sm font-bold">—</span>
+          <span id="globalChangeBadge" class="mono text-xs font-semibold">—</span>
+          <span class="hidden sm:inline-block text-[11px] muted ml-2">Expiry:</span>
+          <select id="globalExpirySelect" class="!py-1 !px-2 text-xs">
+            <option value="22 Dec 2026">22 Dec (6d)</option>
+            <option value="29 Dec 2026">29 Dec (13d)</option>
+            <option value="05 Jan 2027">05 Jan (20d)</option>
+            <option value="28 Jan 2027">28 Jan (43d)</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] mono muted">
+          <span>Lot Size: <strong id="globalLotSize" class="text-[var(--text-main)]">75</strong></span>
+          <span>ATM IV: <strong id="globalAtmIv" class="gold">13.8%</strong></span>
+          <button id="refreshSimBtn" type="button" class="chip !py-1 !px-2.5 text-[11px]">↻ Tick Spot</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Workspace Container -->
+    <main class="max-w-[1680px] w-full mx-auto px-3 sm:px-6 py-5 flex-1">
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: STRATEGY BUILDER & PROBABILITY P&L CALCULATOR (SENSIBULL UX) -->
+      <!-- =================================================================== -->
+      <section id="panel-strategy" data-panel="strategy" class="grid lg:grid-cols-12 gap-4 items-start">
+        <!-- LEFT COLUMN (5 cols): Ready-made Strategies + Active Legs Editor -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Ready-Made Strategy Library -->
+          <div class="surface rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs muted">Click a ready-made strategy to load it</span>
+              <button type="button" class="text-xs blue hover:underline font-medium" id="jumpToStrategyManual">
+                📖 Learn Options Strategies
+              </button>
+            </div>
+
+            <!-- Category Pills (Bullish / Bearish / Neutral / Others) -->
+            <div class="flex flex-wrap gap-1.5 mb-3" id="strategyCatBar">
+              <button type="button" class="chip selected" data-strat-cat="bullish">Bullish</button>
+              <button type="button" class="chip" data-strat-cat="bearish">Bearish</button>
+              <button type="button" class="chip" data-strat-cat="neutral">Neutral</button>
+              <button type="button" class="chip" data-strat-cat="others">Others</button>
+            </div>
+
+            <!-- Strategy Cards Grid with Mini SVG Payoff Icons -->
+            <div id="strategyTemplateGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2"></div>
+          </div>
+
+          <!-- Active Strategy Legs Builder (Sensibull Screenshot 23 style) -->
+          <div class="surface rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-bold">New Strategy <span id="activeStratName" class="font-normal muted text-xs">· Bull Call Spread</span></h2>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <button id="resetLegPricesBtn" type="button" class="blue hover:underline">↻ Reset Prices</button>
+                <button id="clearLegsBtn" type="button" class="red hover:underline">Clear Trades</button>
+              </div>
+            </div>
+
+            <div id="strategyNotice" class="inline-notice mb-3 hidden" role="alert"></div>
+
+            <div class="overflow-x-auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="text-left">B/S</th>
+                    <th class="text-left">Strike</th>
+                    <th>Type</th>
+                    <th>Lots</th>
+                    <th class="text-right">Price ₹</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="strategyLegsBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Shift / Width / Add Leg Quick Controls -->
+            <div class="mt-3 pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="muted">Shift:</span>
+                <button id="shiftDownBtn" type="button" class="chip !py-1 !px-2">-</button>
+                <button id="shiftUpBtn" type="button" class="chip !py-1 !px-2">+</button>
+                <span class="muted ml-2">Width:</span>
+                <button id="widthNarrowBtn" type="button" class="chip !py-1 !px-2">-</button>
+                <button id="widthWideBtn" type="button" class="chip !py-1 !px-2">+</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="quickAddCeBtn" type="button" class="chip !py-1 !px-2.5">+ ATM CE</button>
+                <button id="quickAddPeBtn" type="button" class="chip !py-1 !px-2.5">+ ATM PE</button>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="netPremiumSummary" class="mono muted">Net Premium: —</span>
+              <button id="saveStrategyLocalBtn" type="button" class="btn-primary !py-1.5 !px-3.5 text-xs">
+                Save to Positions / Drafts
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (7 cols): Probability Summary + Payoff Chart + Sliders + Greeks -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Top Summary Strip (Sensibull Screenshot 23 style) -->
+          <div class="surface rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="elevated rounded-lg p-3">
+              <p class="text-[11px] muted">Max Profit</p>
+              <p id="calcMaxProfit" class="text-base sm:text-lg font-bold green mono mt-1">—</p>
+              <p id="calcMaxProfitPct" class="text-[11px] muted mono mt-0.5">—</p>
+            </div>
+            <div class="elevated rounded-lg p-3">
+              <p class="text-[11px] muted">Max Loss</p>
+              <p id="calcMaxLoss" class="text-base sm:text-lg font-bold red mono mt-1">—</p>
+              <p id="calcMaxLossPct" class="text-[11px] muted mono mt-0.5">—</p>
+            </div>
+            <div class="elevated rounded-lg p-3">
+              <p class="text-[11px] muted">Prob. of Profit (POP)</p>
+              <p id="calcPop" class="text-base sm:text-lg font-bold blue mono mt-1">—</p>
+              <p id="calcRewardRisk" class="text-[11px] muted mono mt-0.5">R:R —</p>
+            </div>
+            <div class="elevated rounded-lg p-3">
+              <p class="text-[11px] muted">Est. Margin &amp; Breakeven</p>
+              <p id="calcMargin" class="text-base sm:text-lg font-bold mono mt-1">—</p>
+              <p id="calcBreakevens" class="text-[11px] gold mono mt-0.5 truncate">BE: —</p>
+            </div>
+          </div>
+
+          <!-- Payoff / P&L Table / Greeks / Beginner Manual Sub-Tabs -->
+          <div class="surface rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3 mb-4">
+              <div class="flex flex-wrap gap-1.5" id="calcSubTabs">
+                <button type="button" class="sub-tab active" data-calc-view="payoff">Payoff Graph</button>
+                <button type="button" class="sub-tab" data-calc-view="table">P&amp;L &amp; Probability Table</button>
+                <button type="button" class="sub-tab" data-calc-view="greeks">Greeks &amp; SD</button>
+                <button type="button" class="sub-tab" data-calc-view="manual">📖 Strategy Manual</button>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] muted">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span> On Expiry</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-blue-400 inline-block"></span> On Target Date</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer">
+                  <input id="toggleOiOverlay" type="checkbox" checked class="accent-blue-500">
+                  <span>OI Overlay</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- SUB-VIEW A: Payoff Graph + Interactive Sliders -->
+            <div id="calcView-payoff" data-calc-panel="payoff" class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span id="payoffProjectedBadge" class="px-3 py-1 rounded-md font-bold mono bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                  Projected P&amp;L: ₹0
+                </span>
+                <div class="flex items-center gap-3 mono text-[11px] muted">
+                  <span>Intrinsic: <strong id="calcIntrinsic" class="text-[var(--text-main)]">₹0</strong></span>
+                  <span>Time Value: <strong id="calcTimeValue" class="text-[var(--text-main)]">₹0</strong></span>
+                </div>
+              </div>
+
+              <div class="h-[290px] sm:h-[330px] w-full">
+                <canvas id="payoffCanvas" aria-label="Strategy payoff graph with expiry and target date curves"></canvas>
+              </div>
+
+              <!-- Interactive Sliders (Target Spot, Target Date DTE, IV Offset) -->
+              <div class="grid md:grid-cols-3 gap-3 pt-2 border-t border-[var(--border)]">
+                <div class="elevated rounded-lg p-3">
+                  <div class="flex justify-between items-center text-xs mb-1.5">
+                    <span class="muted">Target Spot</span>
+                    <button id="resetTargetSpot" type="button" class="blue text-[11px] hover:underline">Reset</button>
+                  </div>
+                  <div class="flex items-center justify-between mono text-xs font-bold mb-1">
+                    <span id="targetSpotVal">—</span>
+                    <span id="targetSpotPct" class="muted">0.0%</span>
+                  </div>
+                  <input id="targetSpotSlider" type="range" min="-12" max="12" step="0.25" value="0" class="w-full">
+                </div>
+
+                <div class="elevated rounded-lg p-3">
+                  <div class="flex justify-between items-center text-xs mb-1.5">
+                    <span class="muted">Days Elapsed (T+N)</span>
+                    <button id="resetTargetDte" type="button" class="blue text-[11px] hover:underline">Reset</button>
+                  </div>
+                  <div class="flex items-center justify-between mono text-xs font-bold mb-1">
+                    <span id="targetDteLabel">Today (T+0)</span>
+                    <span id="remainingDteLabel" class="muted">6d left</span>
+                  </div>
+                  <input id="targetDteSlider" type="range" min="0" max="6" step="1" value="0" class="w-full">
+                </div>
+
+                <div class="elevated rounded-lg p-3">
+                  <div class="flex justify-between items-center text-xs mb-1.5">
+                    <span class="muted">IV Offset (%)</span>
+                    <button id="resetIvOffset" type="button" class="blue text-[11px] hover:underline">Reset</button>
+                  </div>
+                  <div class="flex items-center justify-between mono text-xs font-bold mb-1">
+                    <span id="ivOffsetLabel">0.0%</span>
+                    <span id="effectiveIvLabel" class="gold">IV 13.8%</span>
+                  </div>
+                  <input id="ivOffsetSlider" type="range" min="-8" max="12" step="0.5" value="0" class="w-full">
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-VIEW B: P&L & Probability Table -->
+            <div id="calcView-table" data-calc-panel="table" class="hidden overflow-x-auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="text-left">Target Spot</th>
+                    <th>Move %</th>
+                    <th>SD Band</th>
+                    <th class="text-right">Target Date P&amp;L</th>
+                    <th class="text-right">Expiry P&amp;L</th>
+                    <th class="text-right">Prob. Above Spot</th>
+                  </tr>
+                </thead>
+                <tbody id="pnlTableBody" class="mono"></tbody>
+              </table>
+            </div>
+
+            <!-- SUB-VIEW C: Greeks & Standard Deviation Panel (Sensibull Screenshot 39 style) -->
+            <div id="calcView-greeks" data-calc-panel="greeks" class="hidden grid md:grid-cols-2 gap-4">
+              <div class="elevated rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-sm">Portfolio Greeks</h3>
+                  <label class="text-[11px] muted flex items-center gap-1.5 cursor-pointer">
+                    <input id="multiplyLotToggle" type="checkbox" checked class="accent-blue-500">
+                    <span>Multiply by Lot Size</span>
+                  </label>
+                </div>
+                <div id="greeksGrid" class="grid grid-cols-2 gap-2.5"></div>
+              </div>
+
+              <div class="elevated rounded-xl p-4 space-y-3">
+                <h3 class="font-bold text-sm">Standard Deviation Ranges</h3>
+                <p class="text-xs muted">Implied expected move over remaining DTE based on ATM IV + IV Offset:</p>
+                <div id="sdRangesBox" class="space-y-2.5 text-xs mono"></div>
+              </div>
+            </div>
+
+            <!-- SUB-VIEW D: Beginner Strategy Manual inside Calculator -->
+            <div id="calcView-manual" data-calc-panel="manual" class="hidden space-y-4 text-xs leading-6">
+              <div id="inlineStrategyManualContent"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: OPEN INTEREST & FII/DII ANALYSIS (SENSIBULL SCREENSHOTS 40,42)-->
+      <!-- =================================================================== -->
+      <section id="panel-oi" data-panel="oi" class="hidden space-y-5">
+        <!-- Open Interest by Strike -->
+        <div class="grid lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-3 surface rounded-xl p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-sm">OI Filters</h2>
+              <button id="resetOiFilters" type="button" class="blue text-xs hover:underline">Reset</button>
+            </div>
+            <div>
+              <p class="text-xs muted mb-2">Strikes above &amp; below ATM</p>
+              <div class="flex flex-wrap gap-1.5" id="oiRangeBar">
+                <button type="button" class="chip" data-oi-range="5">±5</button>
+                <button type="button" class="chip selected" data-oi-range="8">±8</button>
+                <button type="button" class="chip" data-oi-range="12">±12</button>
+              </div>
+            </div>
+            <div class="space-y-2.5 pt-2 border-t border-[var(--border)] text-xs">
+              <div class="flex justify-between"><span class="muted">Put / Call Ratio (PCR)</span><strong id="oiPcr" class="mono">—</strong></div>
+              <div class="flex justify-between"><span class="muted">Highest Call OI (Resistance)</span><strong id="oiRes" class="red mono">—</strong></div>
+              <div class="flex justify-between"><span class="muted">Highest Put OI (Support)</span><strong id="oiSup" class="green mono">—</strong></div>
+              <div class="flex justify-between"><span class="muted">Estimated Max Pain</span><strong id="oiMaxPain" class="gold mono">—</strong></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] muted mb-1"><span>Total Call OI</span><span>Total Put OI</span></div>
+              <div class="h-2.5 rounded-full overflow-hidden flex bg-slate-800">
+                <div id="oiCallBar" class="bg-rose-500"></div>
+                <div id="oiPutBar" class="bg-emerald-500 flex-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-9 surface rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="font-bold text-base">Open Interest &amp; Intraday OI Change by Strike</h2>
+                <p class="text-xs muted">Green: Put OI (Support) · Red: Call OI (Resistance) · Hatched top: Intraday Increase</p>
+              </div>
+              <span id="oiSpotLabel" class="mono text-xs px-2.5 py-1 rounded bg-slate-800/80 text-amber-300 border border-amber-500/30">—</span>
+            </div>
+            <div class="h-[320px] sm:h-[360px]">
+              <canvas id="oiMainCanvas" aria-label="Open interest and intraday change by strike"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- FII / DII / Pro / Client Participant Data (Sensibull Screenshot 42 style) -->
+        <div class="grid lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-3 surface rounded-xl p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-sm">FII / DII Filters</h2>
+              <button id="resetFiiFilters" type="button" class="blue text-xs hover:underline">Reset</button>
+            </div>
+            <div class="space-y-2 text-xs">
+              <p class="muted font-semibold">Participant</p>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="fii-part accent-blue-500" value="FII" checked> FII (Foreign Institutional)</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="fii-part accent-blue-500" value="Pro" checked> Pro (Proprietary Desks)</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="fii-part accent-blue-500" value="Client" checked> Client (Retail &amp; HNI)</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="fii-part accent-blue-500" value="DII" checked> DII (Domestic Funds)</label>
+            </div>
+            <div class="space-y-2 text-xs pt-2 border-t border-[var(--border)]">
+              <p class="muted font-semibold">Segment</p>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="fii-seg accent-blue-500" value="Index Futures" checked> Index Futures</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="fii-seg accent-blue-500" value="Index Options" checked> Index Options</label>
+            </div>
+          </div>
+
+          <div class="lg:col-span-9 surface rounded-xl p-4 overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="font-bold text-base">Participant-wise FII / DII Institutional Positioning</h2>
+                <p class="text-xs muted">Simulated institutional net open interest &amp; directional sentiment</p>
+              </div>
+              <span class="text-xs mono muted">16 Dec 2026 · NSE F&amp;O</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th class="text-left">Participant</th>
+                  <th class="text-left">Segment</th>
+                  <th class="text-center w-72">Bearish &nbsp;|&nbsp; Bullish View</th>
+                  <th class="text-right">Net OI</th>
+                  <th class="text-right">Change</th>
+                </tr>
+              </thead>
+              <tbody id="fiiTableBody" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: OPTION CHAIN                                                 -->
+      <!-- =================================================================== -->
+      <section id="panel-chain" data-panel="chain" class="hidden">
+        <div class="surface rounded-xl overflow-hidden">
+          <div class="p-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)]">
+            <div>
+              <h2 class="font-bold text-base">Option Chain</h2>
+              <p class="text-xs muted">Click <strong>B</strong> (Buy) or <strong>S</strong> (Sell) on any strike to add contracts directly to Strategy Builder.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="muted">Strikes:</span>
+              <select id="chainRangeSelect" class="!py-1 !px-2 text-xs">
+                <option value="6">±6</option>
+                <option value="10" selected>±10</option>
+                <option value="12">±12</option>
+              </select>
+            </div>
+          </div>
+          <div id="chainNotice" class="inline-notice m-4 hidden" role="status"></div>
+          <div class="overflow-x-auto">
+            <table>
+              <thead>
+                <tr class="elevated">
+                  <th colspan="4" class="text-center green">CALLS (CE)</th>
+                  <th colspan="2" class="text-center gold">STRIKE &amp; IV</th>
+                  <th colspan="4" class="text-center red">PUTS (PE)</th>
+                </tr>
+                <tr>
+                  <th>OI (L)</th>
+                  <th>Delta</th>
+                  <th>LTP ₹</th>
+                  <th>Trade</th>
+                  <th>Strike ₹</th>
+                  <th>IV %</th>
+                  <th>Trade</th>
+                  <th>LTP ₹</th>
+                  <th>Delta</th>
+                  <th>OI (L)</th>
+                </tr>
+              </thead>
+              <tbody id="optionChainBody" class="text-center mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: LIVE POSITIONS & COMBINED PAYOFF (SENSIBULL SCREENSHOT 32)   -->
+      <!-- =================================================================== -->
+      <section id="panel-positions" data-panel="positions" class="hidden grid lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-4 surface rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-sm">Active Paper Positions</h2>
+            <button id="syncPosFromBuilder" type="button" class="blue text-xs hover:underline">Sync from Builder</button>
+          </div>
+          <div id="positionsLegList" class="space-y-2 text-xs"></div>
+          <div class="pt-3 border-t border-[var(--border)] flex justify-between items-center text-sm font-bold mono">
+            <span>Simulated MTM P&amp;L</span>
+            <span id="positionsTotalMtm" class="green">₹0</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 surface rounded-xl p-4 space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="elevated rounded-lg p-3">
+              <p class="muted">Max Profit</p>
+              <p id="posMaxProfit" class="font-bold green mono text-sm mt-1">—</p>
+            </div>
+            <div class="elevated rounded-lg p-3">
+              <p class="muted">Max Loss</p>
+              <p id="posMaxLoss" class="font-bold red mono text-sm mt-1">—</p>
+            </div>
+            <div class="elevated rounded-lg p-3">
+              <p class="muted">Prob. of Profit</p>
+              <p id="posPop" class="font-bold blue mono text-sm mt-1">—</p>
+            </div>
+            <div class="elevated rounded-lg p-3">
+              <p class="muted">Breakeven</p>
+              <p id="posBreakeven" class="font-bold gold mono text-sm mt-1 truncate">—</p>
+            </div>
+          </div>
+          <div class="h-[300px]">
+            <canvas id="positionsPayoffCanvas" aria-label="Positions combined payoff chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: CHARTS & TECHNICAL INDICATORS (LIGHTWEIGHT CHARTS)           -->
+      <!-- =================================================================== -->
+      <section id="panel-charts" data-panel="charts" class="hidden space-y-4">
+        <div class="surface rounded-xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 id="chartTitleHeading" class="font-bold text-lg">NIFTY / 5m</h2>
+              <p id="chartSpotSub" class="mono text-sm gold font-bold">—</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="chip selected" data-interval="5m">5m</button>
+              <button type="button" class="chip" data-interval="15m">15m</button>
+              <button type="button" class="chip" data-interval="1h">1h</button>
+              <button type="button" class="chip" data-interval="1D">1D</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 border-y border-[var(--border)] py-2.5 mb-3">
+            <button type="button" class="chip selected" data-indicator="ema20">EMA 20</button>
+            <button type="button" class="chip" data-indicator="ema50">EMA 50</button>
+            <button type="button" class="chip" data-indicator="ema100">EMA 100</button>
+            <button type="button" class="chip selected" data-indicator="rsi">RSI (14)</button>
+            <button type="button" class="chip selected" data-indicator="macd">MACD</button>
+            <button type="button" class="chip" data-indicator="volume">Volume</button>
+          </div>
+
+          <div class="h-[340px] sm:h-[400px]">
+            <div id="tvMainChart" class="tv-pane"></div>
+          </div>
+          <div id="tvOscillators" class="space-y-3 mt-3"></div>
+        </div>
+        <div id="technicalSummaryCards" class="grid md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 6: COMPLETE BEGINNER USER MANUAL                                -->
+      <!-- =================================================================== -->
+      <section id="panel-manual" data-panel="manual" class="hidden max-w-5xl mx-auto space-y-5">
+        <div class="surface rounded-2xl p-6">
+          <p class="text-xs mono uppercase tracking-widest blue">Step-by-Step Guide for Beginners</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Aurelius Options &amp; Probability Calculator Manual</h2>
+          <p class="muted text-sm mt-2 leading-6">
+            New to options trading? Follow this handbook to understand how to pick a strategy, read the Payoff Graph, interpret Probability of Profit (POP) &amp; Standard Deviations, and analyze Open Interest safely.
+          </p>
+        </div>
+        <div id="fullManualBody" class="space-y-4"></div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[var(--border)] py-4 px-4 text-center text-[11px] muted">
+      Aurelius AI · Simulated NSE/BSE Options Intelligence Environment · Educational &amp; demonstration purposes only · Not investment advice.
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INSTRUMENT UNIVERSE, STATE & DETERMINISTIC MATH HELPERS
+    // =========================================================================
+    const INSTRUMENTS = {
+      NIFTY: { spot: 25666.70, step: 50, lot: 75, iv: 13.8, chgPct: -0.90 },
+      BANKNIFTY: { spot: 63250.95, step: 100, lot: 30, iv: 16.4, chgPct: -1.30 },
+      FINNIFTY: { spot: 24840.20, step: 50, lot: 65, iv: 15.1, chgPct: -0.45 },
+      SENSEX: { spot: 84120.50, step: 100, lot: 20, iv: 13.5, chgPct: -0.82 },
+      MIDCPNIFTY: { spot: 12915.40, step: 25, lot: 120, iv: 17.6, chgPct: 0.34 },
+      RELIANCE: { spot: 1458.60, step: 20, lot: 500, iv: 22.4, chgPct: 0.68 },
+      HDFCBANK: { spot: 1764.30, step: 20, lot: 550, iv: 18.9, chgPct: -0.25 },
+      TCS: { spot: 4125.00, step: 50, lot: 175, iv: 19.6, chgPct: 0.52 }
+    };
+
+    const EXPIRY_DTE = {
+      '22 Dec 2026': 6,
+      '29 Dec 2026': 13,
+      '05 Jan 2027': 20,
+      '28 Jan 2027': 43
+    };
+
+    const DEMO_PASSWORD = 'aurelius123';
+    const MAX_LOGIN_ATTEMPTS = 3;
+
+    const state = {
+      stage: 'intro3d', // intro3d | login | info | terminal
+      theme: 'dark',
+      regime: 'normal',
+      loginAttempts: 0,
+      loginLocked: false,
+      symbol: 'NIFTY',
+      shift: 0,
+      expiry: '22 Dec 2026',
+      activeTab: 'strategy',
+      stratCategory: 'bullish',
+      activeStratId: 'bull_call_spread',
+      calcView: 'payoff',
+      targetSpotPct: 0,
+      daysElapsed: 0,
+      ivOffset: 0,
+      showOiOverlay: true,
+      multiplyByLot: true,
+      oiRange: 8,
+      chainRange: 10,
+      interval: '5m',
+      indicators: new Set(['ema20', 'rsi', 'macd']),
+      chain: [],
+      pcr: 1,
+      legs: [],
+      tvMain: null,
+      tvPanels: []
+    };
+
+    const byId = (id) => document.getElementById(id);
+    const fmt = (n, dec = 2) => Number(n).toLocaleString('en-IN', { maximumFractionDigits: dec });
+    const fmtRs = (n, showPlus = false) => {
+      const sign = n < 0 ? '-' : showPlus && n > 0 ? '+' : '';
+      return `${sign}₹${fmt(Math.abs(n), 0)}`;
+    };
+
+    function hashStr(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+      return h >>> 0;
+    }
+
+    function createRng(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function debounce(fn, ms) {
+      let t = null;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), ms);
+      };
+    }
+
+    function getSpot() {
+      return INSTRUMENTS[state.symbol].spot * (1 + state.shift);
+    }
+
+    function getDte() {
+      return EXPIRY_DTE[state.expiry] || 6;
+    }
+
+    function showNotice(id, msg) {
+      const el = byId(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideNotice(id) {
+      const el = byId(id);
+      if (!el) return;
+      el.textContent = '';
+      el.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 2. BLACK-SCHOLES OPTION PRICING & PROBABILITY ENGINE
+    // =========================================================================
+    function normalCdf(x) {
+      const z = Math.abs(x);
+      const t = 1 / (1 + 0.2316419 * z);
+      const d = 0.39894228 * Math.exp((-z * z) / 2);
+      const p = 1 - d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+      return x >= 0 ? p : 1 - p;
+    }
+
+    function normalPdf(x) {
+      return Math.exp((-x * x) / 2) / Math.sqrt(2 * Math.PI);
+    }
+
+    function priceOptionBS(spot, strike, ivPct, type, T) {
+      const tau = Math.max(1e-5, T);
+      const r = 0.065;
+      const sigma = Math.max(0.02, ivPct / 100);
+      const root = Math.sqrt(tau);
+      const d1 = (Math.log(Math.max(1e-4, spot) / strike) + (r + 0.5 * sigma * sigma) * tau) / (sigma * root);
+      const d2 = d1 - sigma * root;
+      const df = Math.exp(-r * tau);
+      const call = spot * normalCdf(d1) - strike * df * normalCdf(d2);
+      const put = strike * df * normalCdf(-d2) - spot * normalCdf(-d1);
+      const price = Math.max(0.05, type === 'CE' ? call : put);
+      return {
+        price,
+        delta: type === 'CE' ? normalCdf(d1) : normalCdf(d1) - 1,
+        gamma: normalPdf(d1) / (Math.max(1, spot) * sigma * root),
+        vega: (spot * normalPdf(d1) * root) / 100,
+        theta: -((spot * normalPdf(d1) * sigma) / (2 * root)) / 365
+      };
+    }
+
+    function probSpotBelow(targetX, spot0, ivPct, T) {
+      if (targetX <= 0) return 0;
+      const tau = Math.max(1e-5, T);
+      const r = 0.065;
+      const sigma = Math.max(0.02, ivPct / 100);
+      const z = (Math.log(targetX / spot0) - (r - 0.5 * sigma * sigma) * tau) / (sigma * Math.sqrt(tau));
+      return normalCdf(z);
+    }
+
+    // =========================================================================
+    // 3. OPTION CHAIN GENERATOR (SINGLE SOURCE OF TRUTH)
+    // =========================================================================
+    function buildChain() {
+      const inst = INSTRUMENTS[state.symbol];
+      const spot = getSpot();
+      const atm = Math.round(spot / inst.step) * inst.step;
+      const T = getDte() / 365;
+      const rand = createRng(hashStr(`${state.symbol}|${state.expiry}|${state.shift.toFixed(5)}`));
+
+      state.chain = Array.from({ length: 25 }, (_, i) => {
+        const strike = atm + (i - 12) * inst.step;
+        const iv = Math.max(6, inst.iv + (Math.abs(strike - spot) / spot) * 28 + (rand() - 0.5) * 1.1);
+        const ce = priceOptionBS(spot, strike, iv, 'CE', T);
+        const pe = priceOptionBS(spot, strike, iv, 'PE', T);
+        const coi = +(6 + rand() * 38 + Math.max(0, (strike - atm) / inst.step) * 3.5).toFixed(2);
+        const poi = +(6 + rand() * 38 + Math.max(0, (atm - strike) / inst.step) * 3.5).toFixed(2);
+        const coiChg = +((rand() - 0.32) * coi * 0.45).toFixed(2);
+        const poiChg = +((rand() - 0.32) * poi * 0.45).toFixed(2);
+        return { strike, iv, ce, pe, coi, poi, coiChg, poiChg };
+      });
+
+      const sumC = state.chain.reduce((s, r) => s + r.coi, 0);
+      const sumP = state.chain.reduce((s, r) => s + r.poi, 0);
+      state.pcr = sumC > 0 ? sumP / sumC : 1;
+    }
+
+    function getAtmRow() {
+      const spot = getSpot();
+      return state.chain.reduce((best, r) => (Math.abs(r.strike - spot) < Math.abs(best.strike - spot) ? r : best));
+    }
+
+    // =========================================================================
+    // 4. READY-MADE STRATEGY LIBRARY (BULLISH, BEARISH, NEUTRAL, OTHERS)
+    // =========================================================================
+    const STRATEGY_CATALOG = {
+      bullish: [
+        { id: 'buy_call', name: 'Buy Call', svg: 'M6,28 L26,28 L54,8', legs: (a, s) => [['BUY', 'CE', a, 1]] },
+        { id: 'sell_put', name: 'Sell Put', svg: 'M6,36 L30,14 L54,14', legs: (a, s) => [['SELL', 'PE', a, 1]] },
+        { id: 'bull_call_spread', name: 'Bull Call Spread', svg: 'M6,32 L22,32 L38,10 L54,10', legs: (a, s) => [['BUY', 'CE', a, 1], ['SELL', 'CE', a + 2 * s, 1]] },
+        { id: 'bull_put_spread', name: 'Bull Put Spread', svg: 'M6,32 L22,32 L38,10 L54,10', legs: (a, s) => [['SELL', 'PE', a, 1], ['BUY', 'PE', a - 2 * s, 1]] },
+        { id: 'call_ratio_back', name: 'Call Ratio Back', svg: 'M6,22 L24,22 L34,34 L54,8', legs: (a, s) => [['SELL', 'CE', a, 1], ['BUY', 'CE', a + 2 * s, 2]] },
+        { id: 'long_synth', name: 'Long Synthetic', svg: 'M6,36 L54,8', legs: (a, s) => [['BUY', 'CE', a, 1], ['SELL', 'PE', a, 1]] }
+      ],
+      bearish: [
+        { id: 'buy_put', name: 'Buy Put', svg: 'M6,8 L34,28 L54,28', legs: (a, s) => [['BUY', 'PE', a, 1]] },
+        { id: 'sell_call', name: 'Sell Call', svg: 'M6,14 L30,14 L54,36', legs: (a, s) => [['SELL', 'CE', a, 1]] },
+        { id: 'bear_put_spread', name: 'Bear Put Spread', svg: 'M6,10 L22,10 L38,32 L54,32', legs: (a, s) => [['BUY', 'PE', a, 1], ['SELL', 'PE', a - 2 * s, 1]] },
+        { id: 'bear_call_spread', name: 'Bear Call Spread', svg: 'M6,10 L22,10 L38,32 L54,32', legs: (a, s) => [['SELL', 'CE', a, 1], ['BUY', 'CE', a + 2 * s, 1]] },
+        { id: 'put_ratio_back', name: 'Put Ratio Back', svg: 'M6,8 L26,34 L36,22 L54,22', legs: (a, s) => [['SELL', 'PE', a, 1], ['BUY', 'PE', a - 2 * s, 2]] },
+        { id: 'bear_butterfly', name: 'Bear Butterfly', svg: 'M6,30 L20,30 L28,10 L36,30 L54,30', legs: (a, s) => [['BUY', 'PE', a, 1], ['SELL', 'PE', a - 2 * s, 2], ['BUY', 'PE', a - 4 * s, 1]] }
+      ],
+      neutral: [
+        { id: 'short_straddle', name: 'Short Straddle', svg: 'M6,36 L30,10 L54,36', legs: (a, s) => [['SELL', 'CE', a, 1], ['SELL', 'PE', a, 1]] },
+        { id: 'short_strangle', name: 'Short Strangle', svg: 'M6,36 L18,12 L42,12 L54,36', legs: (a, s) => [['SELL', 'PE', a - 2 * s, 1], ['SELL', 'CE', a + 2 * s, 1]] },
+        { id: 'iron_butterfly', name: 'Iron Butterfly', svg: 'M6,32 L18,32 L30,10 L42,32 L54,32', legs: (a, s) => [['BUY', 'PE', a - 3 * s, 1], ['SELL', 'PE', a, 1], ['SELL', 'CE', a, 1], ['BUY', 'CE', a + 3 * s, 1]] },
+        { id: 'short_iron_condor', name: 'Short Iron Condor', svg: 'M6,32 L16,32 L22,12 L38,12 L44,32 L54,32', legs: (a, s) => [['BUY', 'PE', a - 4 * s, 1], ['SELL', 'PE', a - 2 * s, 1], ['SELL', 'CE', a + 2 * s, 1], ['BUY', 'CE', a + 4 * s, 1]] },
+        { id: 'jade_lizard', name: 'Jade Lizard', svg: 'M6,36 L22,14 L38,14 L46,18 L54,18', legs: (a, s) => [['SELL', 'PE', a - 2 * s, 1], ['SELL', 'CE', a + 2 * s, 1], ['BUY', 'CE', a + 4 * s, 1]] }
+      ],
+      others: [
+        { id: 'long_straddle', name: 'Long Straddle', svg: 'M6,10 L30,34 L54,10', legs: (a, s) => [['BUY', 'CE', a, 1], ['BUY', 'PE', a, 1]] },
+        { id: 'long_strangle', name: 'Long Strangle', svg: 'M6,10 L18,32 L42,32 L54,10', legs: (a, s) => [['BUY', 'PE', a - 2 * s, 1], ['BUY', 'CE', a + 2 * s, 1]] },
+        { id: 'long_iron_condor', name: 'Long Iron Condor', svg: 'M6,12 L16,12 L22,32 L38,32 L44,12 L54,12', legs: (a, s) => [['SELL', 'PE', a - 4 * s, 1], ['BUY', 'PE', a - 2 * s, 1], ['BUY', 'CE', a + 2 * s, 1], ['SELL', 'CE', a + 4 * s, 1]] },
+        { id: 'call_ratio_spread', name: 'Call Ratio Spread', svg: 'M6,20 L24,20 L34,10 L54,36', legs: (a, s) => [['BUY', 'CE', a, 1], ['SELL', 'CE', a + 2 * s, 2]] },
+        { id: 'put_ratio_spread', name: 'Put Ratio Spread', svg: 'M6,36 L26,10 L36,20 L54,20', legs: (a, s) => [['BUY', 'PE', a, 1], ['SELL', 'PE', a - 2 * s, 2]] },
+        { id: 'strip', name: 'Strip', svg: 'M6,6 L30,32 L54,16', legs: (a, s) => [['BUY', 'CE', a, 1], ['BUY', 'PE', a, 2]] },
+        { id: 'strap', name: 'Strap', svg: 'M6,16 L30,32 L54,6', legs: (a, s) => [['BUY', 'CE', a, 2], ['BUY', 'PE', a, 1]] }
+      ]
+    };
+
+    function findStrategyMeta(id) {
+      for (const cat of Object.keys(STRATEGY_CATALOG)) {
+        const hit = STRATEGY_CATALOG[cat].find((s) => s.id === id);
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    function loadStrategyById(id) {
+      const meta = findStrategyMeta(id);
+      if (!meta) return;
+      state.activeStratId = id;
+      const atm = getAtmRow().strike;
+      const step = INSTRUMENTS[state.symbol].step;
+      const defs = meta.legs(atm, step);
+      state.legs = defs.map(([side, type, strike, lots]) => {
+        const row = state.chain.find((r) => r.strike === strike);
+        const iv = row ? row.iv : INSTRUMENTS[state.symbol].iv;
+        const price = row ? row[type.toLowerCase()].price : priceOptionBS(getSpot(), strike, iv, type, getDte() / 365).price;
+        return { enabled: true, side, type, strike, lots, price: +price.toFixed(2) };
+      });
+      byId('activeStratName').textContent = `· ${meta.name}`;
+      hideNotice('strategyNotice');
+      renderStrategyLibrary();
+      renderBuilderAndAnalytics();
+    }
+
+    function addContractLeg(side, type, strike, sourceNoticeId = 'strategyNotice') {
+      const existing = state.legs.find((l) => l.side === side && l.type === type && l.strike === strike);
+      if (existing) {
+        existing.lots = Math.min(50, existing.lots + 1);
+        existing.enabled = true;
+        showNotice(sourceNoticeId, `Increased ${side} ${strike} ${type} to ${existing.lots} lots.`);
+        renderBuilderAndAnalytics();
+        return;
+      }
+      if (state.legs.length >= 8) {
+        showNotice(sourceNoticeId, 'Maximum 8 legs allowed in Strategy Builder.');
+        return;
+      }
+      const row = state.chain.find((r) => r.strike === strike);
+      const iv = row ? row.iv : INSTRUMENTS[state.symbol].iv;
+      const price = row ? row[type.toLowerCase()].price : priceOptionBS(getSpot(), strike, iv, type, getDte() / 365).price;
+      state.legs.push({ enabled: true, side, type, strike, lots: 1, price: +price.toFixed(2) });
+      byId('activeStratName').textContent = '· Custom Strategy';
+      showNotice(sourceNoticeId, `Added ${side} ${formatNumber(strike)} ${type} (1 lot).`);
+      renderBuilderAndAnalytics();
+    }
+
+    function formatNumber(n) {
+      return Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    // =========================================================================
+    // 5. PROBABILITY-BASED P&L, PAYOFF, MARGIN & GREEKS CALCULATOR
+    // =========================================================================
+    function getActiveLegs() {
+      return state.legs.filter((l) => l.enabled);
+    }
+
+    function computeExpiryPnl(spotX) {
+      const lot = INSTRUMENTS[state.symbol].lot;
+      return getActiveLegs().reduce((sum, l) => {
+        const intr = l.type === 'CE' ? Math.max(0, spotX - l.strike) : Math.max(0, l.strike - spotX);
+        return sum + (l.side === 'BUY' ? 1 : -1) * (intr - l.price) * lot * l.lots;
+      }, 0);
+    }
+
+    function computeTargetDatePnl(spotX) {
+      const lot = INSTRUMENTS[state.symbol].lot;
+      const remDays = Math.max(0, getDte() - state.daysElapsed);
+      if (remDays <= 0.001) return computeExpiryPnl(spotX);
+      const T = remDays / 365;
+      const baseIv = getAtmRow().iv;
+      return getActiveLegs().reduce((sum, l) => {
+        const row = state.chain.find((r) => r.strike === l.strike);
+        const legIv = Math.max(4, (row ? row.iv : baseIv) + state.ivOffset);
+        const theo = priceOptionBS(spotX, l.strike, legIv, l.type, T).price;
+        return sum + (l.side === 'BUY' ? 1 : -1) * (theo - l.price) * lot * l.lots;
+      }, 0);
+    }
+
+    function computeStrategyMetrics() {
+      const active = getActiveLegs();
+      const spot = getSpot();
+      const inst = INSTRUMENTS[state.symbol];
+      const dte = getDte();
+      const T = dte / 365;
+      const effIv = Math.max(5, getAtmRow().iv + state.ivOffset);
+      const sd1Pts = spot * (effIv / 100) * Math.sqrt(T);
+      const sd2Pts = sd1Pts * 2;
+
+      const low = Math.max(inst.step, spot - Math.max(sd2Pts * 1.45, spot * 0.08));
+      const high = spot + Math.max(sd2Pts * 1.45, spot * 0.08);
+      const steps = 260;
+      const points = [];
+      for (let i = 0; i <= steps; i++) {
+        const x = low + ((high - low) * i) / steps;
+        points.push({ x, expY: computeExpiryPnl(x), tgtY: computeTargetDatePnl(x) });
+      }
+
+      const rightSlope = active.reduce((acc, l) => acc + (l.type === 'CE' ? (l.side === 'BUY' ? 1 : -1) * l.lots : 0), 0);
+      const leftSlope = active.reduce((acc, l) => acc + (l.type === 'PE' ? (l.side === 'BUY' ? -1 : 1) * l.lots : 0), 0);
+      const unlimitedProfit = rightSlope > 0;
+      const unlimitedLoss = rightSlope < 0 || leftSlope > 0;
+
+      const critical = [Math.max(1, spot * 0.35), ...active.map((l) => l.strike), high * 1.15];
+      const critVals = critical.map(computeExpiryPnl);
+      const maxProfit = active.length ? Math.max(...critVals) : 0;
+      const maxLoss = active.length ? Math.min(...critVals) : 0;
+
+      // Exact breakevens by root interpolation
+      const breakevens = [];
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        if (a.expY * b.expY < 0) {
+          const root = a.x + ((b.x - a.x) * -a.expY) / (b.expY - a.expY);
+          if (!breakevens.some((v) => Math.abs(v - root) < inst.step * 0.12)) breakevens.push(root);
+        }
+      }
+      breakevens.sort((a, b) => a - b);
+
+      // Exact log-normal Probability of Profit (POP) across profitable intervals
+      let pop = 0;
+      if (active.length) {
+        if (!breakevens.length) {
+          pop = computeExpiryPnl(spot) > 0 ? 1 : 0;
+        } else {
+          const edges = [0, ...breakevens, Infinity];
+          for (let i = 0; i < edges.length - 1; i++) {
+            const lo = edges[i];
+            const hi = edges[i + 1];
+            const testX = lo === 0 ? hi * 0.7 : hi === Infinity ? lo * 1.25 : (lo + hi) / 2;
+            if (computeExpiryPnl(testX) > 0) {
+              const pLo = lo === 0 ? 0 : probSpotBelow(lo, spot, effIv, T);
+              const pHi = hi === Infinity ? 1 : probSpotBelow(hi, spot, effIv, T);
+              pop += Math.max(0, pHi - pLo);
+            }
+          }
+        }
+      }
+
+      // Estimated margin / funds required (illustrative SPAN + Exposure approximation)
+      let netPremiumCash = 0;
+      let shortLots = 0;
+      let intrinsicVal = 0;
+      let timeVal = 0;
+      active.forEach((l) => {
+        const sign = l.side === 'BUY' ? 1 : -1;
+        netPremiumCash += -sign * l.price * inst.lot * l.lots;
+        if (l.side === 'SELL') shortLots += l.lots;
+        const intr = l.type === 'CE' ? Math.max(0, spot - l.strike) : Math.max(0, l.strike - spot);
+        const tv = Math.max(0, l.price - intr);
+        intrinsicVal += sign * intr * inst.lot * l.lots;
+        timeVal += sign * tv * inst.lot * l.lots;
+      });
+      const buyCost = Math.max(0, -netPremiumCash);
+      const hedgedMargin = shortLots > 0 ? Math.max(Math.abs(maxLoss) * 1.15, shortLots * spot * inst.lot * 0.045) : 0;
+      const estMargin = active.length ? Math.round(buyCost + (unlimitedLoss ? shortLots * spot * inst.lot * 0.11 : hedgedMargin)) : 0;
+
+      // Portfolio Greeks
+      const remT = Math.max(1e-4, (dte - state.daysElapsed) / 365);
+      const greeks = { delta: 0, theta: 0, gamma: 0, vega: 0 };
+      const multBase = state.multiplyByLot ? inst.lot : 1;
+      active.forEach((l) => {
+        const row = state.chain.find((r) => r.strike === l.strike);
+        const iv = Math.max(4, (row ? row.iv : effIv) + state.ivOffset);
+        const g = priceOptionBS(spot * (1 + state.targetSpotPct / 100), l.strike, iv, l.type, remT);
+        const factor = (l.side === 'BUY' ? 1 : -1) * l.lots * multBase;
+        greeks.delta += g.delta * factor;
+        greeks.theta += g.theta * factor;
+        greeks.gamma += g.gamma * factor;
+        greeks.vega += g.vega * factor;
+      });
+
+      return {
+        spot,
+        effIv,
+        sd1Pts,
+        sd2Pts,
+        points,
+        maxProfit,
+        maxLoss,
+        unlimitedProfit,
+        unlimitedLoss,
+        breakevens,
+        pop: pop * 100,
+        estMargin,
+        netPremiumCash,
+        intrinsicVal,
+        timeVal,
+        greeks
+      };
+    }
+
+    // =========================================================================
+    // 6. CANVAS RENDERERS (PAYOFF + OI OVERLAY & OI CHANGE CHART)
+    // =========================================================================
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const g = (k) => s.getPropertyValue(k).trim();
+      return {
+        bg: g('--chart-bg'),
+        grid: g('--chart-grid'),
+        text: g('--chart-text'),
+        border: g('--chart-border'),
+        green: g('--green-soft'),
+        red: g('--red-soft'),
+        blue: g('--accent-soft'),
+        gold: g('--gold-soft')
+      };
+    }
+
+    function drawCanvas(id, paintFn) {
+      const c = byId(id);
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      c.width = Math.round(rect.width * dpr);
+      c.height = Math.round(rect.height * dpr);
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      paintFn(ctx, rect.width, rect.height);
+    }
+
+    function compactVal(v) {
+      const abs = Math.abs(v);
+      const sign = v < 0 ? '-' : '';
+      if (abs >= 1e7) return `${sign}${(abs / 1e7).toFixed(1)}Cr`;
+      if (abs >= 1e5) return `${sign}${(abs / 1e5).toFixed(1)}L`;
+      if (abs >= 1e3) return `${sign}${(abs / 1e3).toFixed(1)}K`;
+      return `${sign}${Math.round(abs)}`;
+    }
+
+    function renderPayoffCanvas(canvasId, metrics) {
+      drawCanvas(canvasId, (ctx, w, h) => {
+        const col = getThemeColors();
+        const pad = { l: 58, r: 16, t: 24, b: 30 };
+        const pw = Math.max(20, w - pad.l - pad.r);
+        const ph = Math.max(20, h - pad.t - pad.b);
+        const pts = metrics.points;
+        const xMin = pts[0].x;
+        const xMax = pts[pts.length - 1].x;
+
+        const allY = pts.flatMap((p) => [p.expY, p.tgtY]);
+        const yMin = Math.min(...allY, -1000);
+        const yMax = Math.max(...allY, 1000);
+        const ySpan = Math.max(1, yMax - yMin);
+
+        const xAt = (x) => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+        const yAt = (y) => pad.t + ((yMax - y) / ySpan) * ph;
+
+        // Horizontal grid + Y labels
+        ctx.strokeStyle = col.grid;
+        ctx.fillStyle = col.text;
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.t + (ph * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(pad.l, y);
+          ctx.lineTo(pad.l + pw, y);
+          ctx.stroke();
+          ctx.fillText(compactVal(yMax - (ySpan * i) / 4), pad.l - 6, y + 3);
+        }
+
+        // Optional Background OI Bars (Sensibull style)
+        if (state.showOiOverlay && state.chain.length) {
+          const visibleStrikes = state.chain.filter((r) => r.strike >= xMin && r.strike <= xMax);
+          const maxOi = Math.max(1, ...visibleStrikes.map((r) => Math.max(r.coi, r.poi)));
+          const baseZeroY = yAt(0);
+          visibleStrikes.forEach((r) => {
+            const sx = xAt(r.strike);
+            const cH = (r.coi / maxOi) * (ph * 0.42);
+            const pH = (r.poi / maxOi) * (ph * 0.42);
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+            ctx.fillRect(sx - 5, baseZeroY - cH, 4, cH);
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.22)';
+            ctx.fillRect(sx + 1, baseZeroY - pH, 4, pH);
+          });
+        }
+
+        // -2SD, -1SD, Current Spot, +1SD, +2SD vertical guides
+        const guides = [
+          { x: metrics.spot - metrics.sd2Pts, label: '-2SD', color: col.border },
+          { x: metrics.spot - metrics.sd1Pts, label: '-1SD', color: col.border },
+          { x: metrics.spot, label: `Spot ${Math.round(metrics.spot)}`, color: col.gold },
+          { x: metrics.spot + metrics.sd1Pts, label: '+1SD', color: col.border },
+          { x: metrics.spot + metrics.sd2Pts, label: '+2SD', color: col.border }
+        ];
+        ctx.textAlign = 'center';
+        guides.forEach((g) => {
+          if (g.x < xMin || g.x > xMax) return;
+          const gx = xAt(g.x);
+          ctx.strokeStyle = g.color;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(gx, pad.t);
+          ctx.lineTo(gx, pad.t + ph);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = g.color === col.gold ? col.gold : col.text;
+          ctx.fillText(g.label, gx, pad.t - 7);
+        });
+
+        // Zero P&L Line
+        const zeroY = yAt(0);
+        ctx.strokeStyle = col.text;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, zeroY);
+        ctx.lineTo(pad.l + pw, zeroY);
+        ctx.stroke();
+
+        // Shaded profit/loss areas under Expiry curve
+        for (let i = 1; i < pts.length; i++) {
+          const p0 = pts[i - 1];
+          const p1 = pts[i];
+          const avg = (p0.expY + p1.expY) / 2;
+          ctx.fillStyle = avg >= 0 ? 'rgba(34, 197, 94, 0.14)' : 'rgba(239, 68, 68, 0.14)';
+          ctx.beginPath();
+          ctx.moveTo(xAt(p0.x), zeroY);
+          ctx.lineTo(xAt(p0.x), yAt(p0.expY));
+          ctx.lineTo(xAt(p1.x), yAt(p1.expY));
+          ctx.lineTo(xAt(p1.x), zeroY);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Expiry Curve (Green above 0, Red below 0)
+        ctx.lineWidth = 2.4;
+        for (let i = 1; i < pts.length; i++) {
+          const p0 = pts[i - 1];
+          const p1 = pts[i];
+          ctx.strokeStyle = (p0.expY + p1.expY) >= 0 ? col.green : col.red;
+          ctx.beginPath();
+          ctx.moveTo(xAt(p0.x), yAt(p0.expY));
+          ctx.lineTo(xAt(p1.x), yAt(p1.expY));
+          ctx.stroke();
+        }
+
+        // Target Date Curve (Blue smooth Black-Scholes T+N line)
+        ctx.strokeStyle = col.blue;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        pts.forEach((p, idx) => (idx ? ctx.lineTo(xAt(p.x), yAt(p.tgtY)) : ctx.moveTo(xAt(p.x), yAt(p.tgtY))));
+        ctx.stroke();
+
+        // Target Spot Marker Dot
+        const simSpot = metrics.spot * (1 + state.targetSpotPct / 100);
+        const simPnl = computeTargetDatePnl(simSpot);
+        if (simSpot >= xMin && simSpot <= xMax) {
+          ctx.fillStyle = simPnl >= 0 ? col.green : col.red;
+          ctx.beginPath();
+          ctx.arc(xAt(simSpot), yAt(simPnl), 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // X-axis strike labels
+        ctx.fillStyle = col.text;
+        for (let i = 0; i <= 4; i++) {
+          const val = xMin + ((xMax - xMin) * i) / 4;
+          ctx.fillText(Math.round(val).toLocaleString('en-IN'), pad.l + (pw * i) / 4, h - 8);
+        }
+        ctx.textAlign = 'left';
+      });
+    }
+
+    function renderOiMainChart() {
+      drawCanvas('oiMainCanvas', (ctx, w, h) => {
+        const col = getThemeColors();
+        const pad = { l: 50, r: 16, t: 22, b: 36 };
+        const pw = Math.max(20, w - pad.l - pad.r);
+        const ph = Math.max(20, h - pad.t - pad.b);
+        const atm = getAtmRow();
+        const idx = state.chain.indexOf(atm);
+        const subset = state.chain.slice(Math.max(0, idx - state.oiRange), Math.min(state.chain.length, idx + state.oiRange + 1));
+        const maxOi = Math.max(10, ...subset.map((r) => Math.max(r.coi + Math.max(0, r.coiChg), r.poi + Math.max(0, r.poiChg))));
+
+        ctx.strokeStyle = col.grid;
+        ctx.fillStyle = col.text;
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.t + (ph * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(pad.l, y);
+          ctx.lineTo(pad.l + pw, y);
+          ctx.stroke();
+          ctx.fillText(`${Math.round(maxOi - (maxOi * i) / 4)}L`, pad.l - 6, y + 3);
+        }
+
+        const gw = pw / subset.length;
+        const bw = Math.max(4, Math.min(13, gw * 0.36));
+        const baseY = pad.t + ph;
+
+        ctx.textAlign = 'center';
+        subset.forEach((r, i) => {
+          const cx = pad.l + gw * i + gw / 2;
+
+          // Put OI (Green) + Change highlight
+          const pH = (r.poi / maxOi) * ph;
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(cx - bw - 1, baseY - pH, bw, pH);
+          if (r.poiChg > 0) {
+            const cH = (r.poiChg / maxOi) * ph;
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.45)';
+            ctx.fillRect(cx - bw - 1, baseY - pH - cH, bw, cH);
+          }
+
+          // Call OI (Red) + Change highlight
+          const callH = (r.coi / maxOi) * ph;
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(cx + 1, baseY - callH, bw, callH);
+          if (r.coiChg > 0) {
+            const incH = (r.coiChg / maxOi) * ph;
+            ctx.fillStyle = 'rgba(248, 113, 113, 0.45)';
+            ctx.fillRect(cx + 1, baseY - callH - incH, bw, incH);
+          }
+
+          // ATM vertical spot line
+          if (r.strike === atm.strike) {
+            ctx.strokeStyle = col.gold;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(cx, pad.t);
+            ctx.lineTo(cx, baseY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          if (w >= 640 || i % 2 === 0 || r.strike === atm.strike) {
+            ctx.fillStyle = r.strike === atm.strike ? col.gold : col.text;
+            ctx.fillText(String(r.strike), cx, baseY + 16);
+          }
+        });
+        ctx.textAlign = 'left';
+      });
+    }
+
+    // =========================================================================
+    // 7. DOM RENDERERS FOR TERMINAL TABS
+    // =========================================================================
+    function renderGlobalHeaderStrip() {
+      const inst = INSTRUMENTS[state.symbol];
+      const spot = getSpot();
+      const chg = inst.chgPct + state.shift * 100;
+      byId('globalSymbolSelect').value = state.symbol;
+      byId('globalExpirySelect').value = state.expiry;
+      byId('globalSpotBadge').textContent = fmt(spot);
+      const chgEl = byId('globalChangeBadge');
+      chgEl.textContent = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
+      chgEl.className = `mono text-xs font-semibold ${chg >= 0 ? 'green' : 'red'}`;
+      byId('globalLotSize').textContent = inst.lot;
+      byId('globalAtmIv').textContent = `${getAtmRow().iv.toFixed(1)}%`;
+    }
+
+    function renderStrategyLibrary() {
+      const grid = byId('strategyTemplateGrid');
+      if (!grid) return;
+      const list = STRATEGY_CATALOG[state.stratCategory] || [];
+      grid.innerHTML = list
+        .map(
+          (s) => `
+          <button type="button" data-load-strat="${s.id}" class="strategy-card ${state.activeStratId === s.id ? 'active' : ''}">
+            <svg viewBox="0 0 60 40" class="w-12 h-8 mx-auto mb-1.5">
+              <line x1="4" y1="22" x2="56" y2="22" stroke="#475569" stroke-dasharray="2 2" stroke-width="1"/>
+              <path d="${s.svg}" fill="none" stroke="${state.stratCategory === 'bearish' ? '#f87171' : '#4ade80'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="text-[11px] font-medium leading-tight">${s.name}</div>
+          </button>`
+        )
+        .join('');
+      grid.querySelectorAll('[data-load-strat]').forEach((btn) => {
+        btn.onclick = () => loadStrategyById(btn.dataset.loadStrat);
+      });
+    }
+
+    function renderStrategyLegs() {
+      const body = byId('strategyLegsBody');
+      if (!body) return;
+      const step = INSTRUMENTS[state.symbol].step;
+      if (!state.legs.length) {
+        body.innerHTML = '<tr><td colspan="6" class="text-center muted py-8">Select a ready-made strategy above or add contracts from Option Chain.</td></tr>';
+        return;
+      }
+      body.innerHTML = state.legs
+        .map(
+          (l, i) => `
+          <tr>
+            <td>
+              <div class="flex items-center gap-1.5">
+                <input type="checkbox" data-leg-en="${i}" ${l.enabled ? 'checked' : ''} class="accent-blue-500">
+                <button type="button" data-leg-side="${i}" class="${l.side === 'BUY' ? 'badge-buy' : 'badge-sell'}" title="Toggle Buy/Sell">${l.side[0]}</button>
+              </div>
+            </td>
+            <td>
+              <div class="inline-flex items-center gap-1 mono">
+                <button type="button" data-leg-kdown="${i}" class="chip !py-0.5 !px-1.5">-</button>
+                <span class="font-semibold">${l.strike}</span>
+                <button type="button" data-leg-kup="${i}" class="chip !py-0.5 !px-1.5">+</button>
+              </div>
+            </td>
+            <td class="text-center">
+              <button type="button" data-leg-type="${i}" class="chip !py-0.5 !px-2 text-[11px] font-bold">${l.type}</button>
+            </td>
+            <td class="text-center">
+              <input type="number" min="1" max="50" value="${l.lots}" data-leg-lots="${i}" class="w-14 !py-1 !px-1.5 text-center mono text-xs">
+            </td>
+            <td class="text-right">
+              <input type="number" min="0.05" step="0.5" value="${l.price.toFixed(2)}" data-leg-price="${i}" class="w-20 !py-1 !px-1.5 text-right mono text-xs">
+            </td>
+            <td class="text-center">
+              <button type="button" data-leg-del="${i}" class="red hover:underline text-xs" aria-label="Delete leg">✕</button>
+            </td>
+          </tr>`
+        )
+        .join('');
+
+      body.querySelectorAll('[data-leg-en]').forEach((el) => {
+        el.onchange = () => {
+          state.legs[+el.dataset.legEn].enabled = el.checked;
+          renderBuilderAndAnalytics();
+        };
+      });
+      body.querySelectorAll('[data-leg-side]').forEach((el) => {
+        el.onclick = () => {
+          const leg = state.legs[+el.dataset.legSide];
+          leg.side = leg.side === 'BUY' ? 'SELL' : 'BUY';
+          renderBuilderAndAnalytics();
+        };
+      });
+      body.querySelectorAll('[data-leg-type]').forEach((el) => {
+        el.onclick = () => {
+          const leg = state.legs[+el.dataset.legType];
+          leg.type = leg.type === 'CE' ? 'PE' : 'CE';
+          const row = state.chain.find((r) => r.strike === leg.strike);
+          if (row) leg.price = +row[leg.type.toLowerCase()].price.toFixed(2);
+          renderBuilderAndAnalytics();
+        };
+      });
+      body.querySelectorAll('[data-leg-kdown]').forEach((el) => {
+        el.onclick = () => {
+          const leg = state.legs[+el.dataset.legKdown];
+          leg.strike = Math.max(step, leg.strike - step);
+          const row = state.chain.find((r) => r.strike === leg.strike);
+          leg.price = +(row ? row[leg.type.toLowerCase()].price : priceOptionBS(getSpot(), leg.strike, getAtmRow().iv, leg.type, getDte() / 365).price).toFixed(2);
+          renderBuilderAndAnalytics();
+        };
+      });
+      body.querySelectorAll('[data-leg-kup]').forEach((el) => {
+        el.onclick = () => {
+          const leg = state.legs[+el.dataset.legKup];
+          leg.strike += step;
+          const row = state.chain.find((r) => r.strike === leg.strike);
+          leg.price = +(row ? row[leg.type.toLowerCase()].price : priceOptionBS(getSpot(), leg.strike, getAtmRow().iv, leg.type, getDte() / 365).price).toFixed(2);
+          renderBuilderAndAnalytics();
+        };
+      });
+      body.querySelectorAll('[data-leg-lots]').forEach((el) => {
+        el.onchange = () => {
+          state.legs[+el.dataset.legLots].lots = Math.max(1, Math.floor(+el.value || 1));
+          renderBuilderAndAnalytics();
+        };
+      });
+      body.querySelectorAll('[data-leg-price]').forEach((el) => {
+        el.onchange = () => {
+          state.legs[+el.dataset.legPrice].price = Math.max(0.05, +el.value || 0.05);
+          renderBuilderAndAnalytics();
+        };
+      });
+      body.querySelectorAll('[data-leg-del]').forEach((el) => {
+        el.onclick = () => {
+          state.legs.splice(+el.dataset.legDel, 1);
+          renderBuilderAndAnalytics();
+        };
+      });
+    }
+
+    function renderBuilderAndAnalytics() {
+      renderGlobalHeaderStrip();
+      renderStrategyLegs();
+      const m = computeStrategyMetrics();
+      const activeCount = getActiveLegs().length;
+
+      // Top 4 Probability & P&L Summary Cards
+      const mpEl = byId('calcMaxProfit');
+      const mlEl = byId('calcMaxLoss');
+      mpEl.textContent = !activeCount ? '—' : m.unlimitedProfit ? 'Unlimited' : fmtRs(m.maxProfit, true);
+      mlEl.textContent = !activeCount ? '—' : m.unlimitedLoss ? 'Unlimited' : fmtRs(m.maxLoss, true);
+
+      byId('calcMaxProfitPct').textContent =
+        !activeCount || m.unlimitedProfit || !m.estMargin ? '—' : `ROI +${((m.maxProfit / m.estMargin) * 100).toFixed(1)}%`;
+      byId('calcMaxLossPct').textContent =
+        !activeCount || m.unlimitedLoss || !m.estMargin ? '—' : `Risk ${((m.maxLoss / m.estMargin) * 100).toFixed(1)}%`;
+
+      byId('calcPop').textContent = activeCount ? `${m.pop.toFixed(1)}%` : '—';
+      const rr = !m.unlimitedProfit && !m.unlimitedLoss && m.maxLoss < 0 ? (m.maxProfit / Math.abs(m.maxLoss)).toFixed(2) : '—';
+      byId('calcRewardRisk').textContent = `Reward/Risk: ${rr === '—' ? '—' : `1 : ${rr}`}`;
+
+      byId('calcMargin').textContent = activeCount ? fmtRs(m.estMargin) : '—';
+      byId('calcBreakevens').textContent = m.breakevens.length
+        ? `BE: ${m.breakevens.map((b) => `${Math.round(b)} (${(((b - m.spot) / m.spot) * 100).toFixed(1)}%)`).join(' · ')}`
+        : 'BE: —';
+
+      byId('netPremiumSummary').textContent = activeCount
+        ? `${m.netPremiumCash >= 0 ? 'Net Credit' : 'Net Debit'}: ${fmtRs(Math.abs(m.netPremiumCash))}`
+        : 'Net Premium: —';
+
+      byId('calcIntrinsic').textContent = fmtRs(m.intrinsicVal);
+      byId('calcTimeValue').textContent = fmtRs(m.timeVal);
+
+      // Sliders UI sync
+      const dte = getDte();
+      const dteSlider = byId('targetDteSlider');
+      dteSlider.max = String(dte);
+      if (state.daysElapsed > dte) state.daysElapsed = dte;
+      dteSlider.value = String(state.daysElapsed);
+
+      const simSpot = m.spot * (1 + state.targetSpotPct / 100);
+      const projPnl = computeTargetDatePnl(simSpot);
+      byId('targetSpotVal').textContent = fmt(simSpot);
+      byId('targetSpotPct').textContent = `${state.targetSpotPct >= 0 ? '+' : ''}${state.targetSpotPct.toFixed(2)}%`;
+      byId('targetDteLabel').textContent = state.daysElapsed === 0 ? 'Today (T+0)' : state.daysElapsed === dte ? 'On Expiry' : `T+${state.daysElapsed}d`;
+      byId('remainingDteLabel').textContent = `${Math.max(0, dte - state.daysElapsed)}d left`;
+      byId('ivOffsetLabel').textContent = `${state.ivOffset >= 0 ? '+' : ''}${state.ivOffset.toFixed(1)}%`;
+      byId('effectiveIvLabel').textContent = `IV ${m.effIv.toFixed(1)}%`;
+
+      const projBadge = byId('payoffProjectedBadge');
+      projBadge.textContent = `Projected P&L at ${fmt(simSpot, 0)}: ${fmtRs(projPnl, true)}`;
+      projBadge.className = `px-3 py-1 rounded-md font-bold mono border ${
+        projPnl >= 0 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+      }`;
+
+      // Render active sub-view
+      if (state.activeTab === 'strategy' && state.calcView === 'payoff') {
+        renderPayoffCanvas('payoffCanvas', m);
+      }
+
+      // P&L & Probability Table
+      const pctSteps = [-6, -4, -2, -1, 0, 1, 2, 4, 6];
+      const T = dte / 365;
+      byId('pnlTableBody').innerHTML = pctSteps
+        .map((pct) => {
+          const x = m.spot * (1 + pct / 100);
+          const sdVal = (x - m.spot) / Math.max(1, m.sd1Pts);
+          const tPnl = computeTargetDatePnl(x);
+          const ePnl = computeExpiryPnl(x);
+          const probAbove = (1 - probSpotBelow(x, m.spot, m.effIv, T)) * 100;
+          return `<tr class="${pct === 0 ? 'atm-row' : ''}">
+            <td>${fmt(x, 0)}</td>
+            <td class="text-center ${pct >= 0 ? 'green' : 'red'}">${pct >= 0 ? '+' : ''}${pct}%</td>
+            <td class="text-center muted">${sdVal >= 0 ? '+' : ''}${sdVal.toFixed(2)} SD</td>
+            <td class="text-right ${tPnl >= 0 ? 'green' : 'red'}">${fmtRs(tPnl, true)}</td>
+            <td class="text-right font-bold ${ePnl >= 0 ? 'green' : 'red'}">${fmtRs(ePnl, true)}</td>
+            <td class="text-right blue">${probAbove.toFixed(1)}%</td>
+          </tr>`;
+        })
+        .join('');
+
+      // Greeks & SD panel
+      byId('greeksGrid').innerHTML = [
+        ['Delta (Δ)', m.greeks.delta.toFixed(2), 'P&L per +1 pt spot move'],
+        ['Theta (Θ)', m.greeks.theta.toFixed(1), 'Daily time decay'],
+        ['Gamma (Γ)', m.greeks.gamma.toFixed(4), 'Delta rate of change'],
+        ['Vega (ν)', m.greeks.vega.toFixed(1), 'P&L per +1% IV move']
+      ]
+        .map(
+          ([lbl, val, desc]) =>
+            `<div class="surface rounded-lg p-3"><p class="text-[11px] muted">${lbl}</p><p class="text-lg font-bold mono mt-1 ${+val >= 0 ? 'green' : 'red'}">${val}</p><p class="text-[10px] muted mt-1">${desc}</p></div>`
+        )
+        .join('');
+
+      byId('sdRangesBox').innerHTML = `
+        <div class="surface rounded-lg p-3 flex justify-between items-center">
+          <div><strong class="blue">1 SD (68.2% prob.)</strong><div class="muted text-[11px]">±${fmt(m.sd1Pts, 1)} pts (±${((m.sd1Pts / m.spot) * 100).toFixed(2)}%)</div></div>
+          <div class="text-right"><div>${fmt(m.spot - m.sd1Pts, 0)}</div><div>${fmt(m.spot + m.sd1Pts, 0)}</div></div>
+        </div>
+        <div class="surface rounded-lg p-3 flex justify-between items-center">
+          <div><strong class="gold">2 SD (95.4% prob.)</strong><div class="muted text-[11px]">±${fmt(m.sd2Pts, 1)} pts (±${((m.sd2Pts / m.spot) * 100).toFixed(2)}%)</div></div>
+          <div class="text-right"><div>${fmt(m.spot - m.sd2Pts, 0)}</div><div>${fmt(m.spot + m.sd2Pts, 0)}</div></div>
+        </div>`;
+
+      // Sync Positions Tab if open
+      if (state.activeTab === 'positions') renderPositionsTab(m);
+    }
+
+    function renderOiAndFiiTab() {
+      const atm = getAtmRow();
+      const totalC = state.chain.reduce((s, r) => s + r.coi, 0);
+      const totalP = state.chain.reduce((s, r) => s + r.poi, 0);
+      const maxC = state.chain.reduce((a, b) => (b.coi > a.coi ? b : a));
+      const maxP = state.chain.reduce((a, b) => (b.poi > a.poi ? b : a));
+      const maxPain = state.chain.reduce(
+        (best, row) => {
+          const pain = state.chain.reduce(
+            (sum, x) => sum + Math.max(0, row.strike - x.strike) * x.coi + Math.max(0, x.strike - row.strike) * x.poi,
+            0
+          );
+          return pain < best.pain ? { strike: row.strike, pain } : best;
+        },
+        { strike: atm.strike, pain: Infinity }
+      );
+
+      byId('oiPcr').textContent = state.pcr.toFixed(2);
+      byId('oiRes').textContent = `${maxC.strike} (${maxC.coi.toFixed(1)}L)`;
+      byId('oiSup').textContent = `${maxP.strike} (${maxP.poi.toFixed(1)}L)`;
+      byId('oiMaxPain').textContent = String(maxPain.strike);
+      byId('oiCallBar').style.width = `${(100 * totalC) / Math.max(1, totalC + totalP)}%`;
+      byId('oiPutBar').style.width = `${(100 * totalP) / Math.max(1, totalC + totalP)}%`;
+      byId('oiSpotLabel').textContent = `${state.symbol} ${fmt(getSpot())}`;
+
+      renderOiMainChart();
+      renderFiiTable();
+    }
+
+    function renderFiiTable() {
+      const parts = Array.from(document.querySelectorAll('.fii-part:checked')).map((c) => c.value);
+      const segs = Array.from(document.querySelectorAll('.fii-seg:checked')).map((c) => c.value);
+      const rows = [
+        { p: 'FII', seg: 'Index Futures', score: -62, label: 'Medium Bearish', net: '-86,881', chg: '-732' },
+        { p: 'FII', seg: 'Index Options', score: -8, label: 'Indecisive', net: '-3.55L', chg: '+90,425' },
+        { p: 'Pro', seg: 'Index Futures', score: -34, label: 'Mild Bearish', net: '-12,193', chg: '-664' },
+        { p: 'Pro', seg: 'Index Options', score: 12, label: 'Indecisive', net: '-27,666', chg: '+1.09L' },
+        { p: 'Client', seg: 'Index Futures', score: 66, label: 'Medium Bullish', net: '+84,694', chg: '+1,080' },
+        { p: 'Client', seg: 'Index Options', score: 4, label: 'Indecisive', net: '+4.31L', chg: '-2.00L' },
+        { p: 'DII', seg: 'Index Futures', score: 28, label: 'Mild Bullish', net: '+14,380', chg: '+316' },
+        { p: 'DII', seg: 'Index Options', score: 18, label: 'Mild Bullish', net: '+12,410', chg: '+4,120' }
+      ].filter((r) => parts.includes(r.p) && segs.includes(r.seg));
+
+      byId('fiiTableBody').innerHTML = rows.length
+        ? rows
+            .map((r) => {
+              const abs = Math.min(100, Math.abs(r.score));
+              const isBull = r.score >= 15;
+              const isBear = r.score <= -15;
+              const barHtml = isBear
+                ? `<div class="grid grid-cols-2 items-center gap-1"><div class="flex justify-end"><div class="bg-rose-500/80 text-white text-[10px] px-2 py-1 rounded-l text-right" style="width:${abs}%">${r.label}</div></div><div></div></div>`
+                : isBull
+                ? `<div class="grid grid-cols-2 items-center gap-1"><div></div><div class="flex justify-start"><div class="bg-emerald-500/85 text-slate-950 font-semibold text-[10px] px-2 py-1 rounded-r" style="width:${abs}%">${r.label}</div></div></div>`
+                : `<div class="text-center text-[11px] muted">${r.label}</div>`;
+              return `<tr>
+                <td class="font-bold">${r.p}</td>
+                <td>${r.seg}</td>
+                <td>${barHtml}</td>
+                <td class="text-right ${r.net.startsWith('-') ? 'red' : 'green'}">${r.net}</td>
+                <td class="text-right muted">${r.chg}</td>
+              </tr>`;
+            })
+            .join('')
+        : '<tr><td colspan="5" class="text-center muted py-6">Select at least one participant and segment filter.</td></tr>';
+    }
+
+    function renderOptionChainTab() {
+      const atm = getAtmRow();
+      const idx = state.chain.indexOf(atm);
+      const subset = state.chain.slice(Math.max(0, idx - state.chainRange), Math.min(state.chain.length, idx + state.chainRange + 1));
+      byId('optionChainBody').innerHTML = subset
+        .map(
+          (r) => `<tr class="${r.strike === atm.strike ? 'atm-row' : ''}">
+            <td>${r.coi.toFixed(1)}</td>
+            <td>${r.ce.delta.toFixed(2)}</td>
+            <td class="green font-semibold">${r.ce.price.toFixed(2)}</td>
+            <td>
+              <button type="button" class="badge-buy" data-oc-add="BUY|CE|${r.strike}">B</button>
+              <button type="button" class="badge-sell ml-1" data-oc-add="SELL|CE|${r.strike}">S</button>
+            </td>
+            <td class="gold font-bold">${r.strike}</td>
+            <td class="muted">${r.iv.toFixed(1)}</td>
+            <td>
+              <button type="button" class="badge-buy" data-oc-add="BUY|PE|${r.strike}">B</button>
+              <button type="button" class="badge-sell ml-1" data-oc-add="SELL|PE|${r.strike}">S</button>
+            </td>
+            <td class="red font-semibold">${r.pe.price.toFixed(2)}</td>
+            <td>${r.pe.delta.toFixed(2)}</td>
+            <td>${r.poi.toFixed(1)}</td>
+          </tr>`
+        )
+        .join('');
+
+      byId('optionChainBody').querySelectorAll('[data-oc-add]').forEach((b) => {
+        b.onclick = () => {
+          const [side, type, strike] = b.dataset.ocAdd.split('|');
+          addContractLeg(side, type, +strike, 'chainNotice');
+        };
+      });
+    }
+
+    function renderPositionsTab(metricsInput) {
+      const m = metricsInput || computeStrategyMetrics();
+      const active = getActiveLegs();
+      const lot = INSTRUMENTS[state.symbol].lot;
+      let totalMtm = 0;
+
+      byId('positionsLegList').innerHTML = active.length
+        ? active
+            .map((l) => {
+              const row = state.chain.find((r) => r.strike === l.strike);
+              const ltp = row ? row[l.type.toLowerCase()].price : l.price;
+              const mtm = (l.side === 'BUY' ? 1 : -1) * (ltp - l.price) * lot * l.lots;
+              totalMtm += mtm;
+              return `<div class="elevated rounded-lg p-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="${l.side === 'BUY' ? 'badge-buy' : 'badge-sell'}">${l.side[0]}</span>
+                  <span class="mono font-semibold">${l.lots}x ${state.expiry.slice(0, 6)} ${l.strike} ${l.type}</span>
+                </div>
+                <span class="mono font-bold ${mtm >= 0 ? 'green' : 'red'}">${fmtRs(mtm, true)}</span>
+              </div>`;
+            })
+            .join('')
+        : '<div class="muted text-center py-6">No active strategy legs. Load a strategy in Strategy Builder.</div>';
+
+      const mtmEl = byId('positionsTotalMtm');
+      mtmEl.textContent = fmtRs(totalMtm, true);
+      mtmEl.className = totalMtm >= 0 ? 'green' : 'red';
+      byId('posMaxProfit').textContent = active.length ? (m.unlimitedProfit ? 'Unlimited' : fmtRs(m.maxProfit, true)) : '—';
+      byId('posMaxLoss').textContent = active.length ? (m.unlimitedLoss ? 'Unlimited' : fmtRs(m.maxLoss, true)) : '—';
+      byId('posPop').textContent = active.length ? `${m.pop.toFixed(1)}%` : '—';
+      byId('posBreakeven').textContent = m.breakevens.length ? m.breakevens.map((v) => Math.round(v)).join(' / ') : '—';
+      renderPayoffCanvas('positionsPayoffCanvas', m);
+    }
+
+    // =========================================================================
+    // 8. CHARTS & INDICATORS TAB (LIGHTWEIGHT CHARTS, SYNCED TO SPOT)
+    // =========================================================================
+    function generateOhlcvBars(intervalKey) {
+      const spot = getSpot();
+      const rand = createRng(hashStr(`${state.symbol}|${intervalKey}|${state.shift.toFixed(5)}`));
+      const count = 180;
+      const stepSec = intervalKey === '1D' ? 86400 : intervalKey === '1h' ? 3600 : intervalKey === '15m' ? 900 : 300;
+      const nowSec = Math.floor(Date.now() / 1000) - stepSec;
+      const raw = [];
+      let p = spot * 0.96;
+      for (let i = 0; i < count; i++) {
+        const o = p;
+        const c = Math.max(1, o + (rand() - 0.49) * spot * 0.003);
+        const h = Math.max(o, c) + rand() * spot * 0.001;
+        const l = Math.max(0.5, Math.min(o, c) - rand() * spot * 0.001);
+        const v = Math.round(15000 + rand() * 80000);
+        raw.push({ time: nowSec - (count - 1 - i) * stepSec, open: o, high: h, low: l, close: c, volume: v });
+        p = c;
+      }
+      const scale = spot / raw[raw.length - 1].close;
+      return raw.map((b) => ({
+        time: b.time,
+        open: b.open * scale,
+        high: b.high * scale,
+        low: b.low * scale,
+        close: b.close * scale,
+        volume: b.volume
+      }));
+    }
+
+    function calcEma(arr, period) {
+      const out = new Array(arr.length).fill(null);
+      if (arr.length < period) return out;
+      let sum = 0;
+      for (let i = 0; i < period; i++) sum += arr[i];
+      let prev = sum / period;
+      out[period - 1] = prev;
+      const k = 2 / (period + 1);
+      for (let i = period; i < arr.length; i++) {
+        prev = arr[i] * k + prev * (1 - k);
+        out[i] = prev;
+      }
+      return out;
+    }
+
+    function calcRsi(arr, period = 14) {
+      const out = new Array(arr.length).fill(null);
+      if (arr.length <= period) return out;
+      let up = 0;
+      let dn = 0;
+      for (let i = 1; i <= period; i++) {
+        const d = arr[i] - arr[i - 1];
+        if (d > 0) up += d;
+        else dn -= d;
+      }
+      up /= period;
+      dn /= period;
+      out[period] = dn === 0 ? 100 : 100 - 100 / (1 + up / dn);
+      for (let i = period + 1; i < arr.length; i++) {
+        const d = arr[i] - arr[i - 1];
+        up = (up * (period - 1) + Math.max(d, 0)) / period;
+        dn = (dn * (period - 1) + Math.max(-d, 0)) / period;
+        out[i] = dn === 0 ? 100 : 100 - 100 / (1 + up / dn);
+      }
+      return out;
+    }
+
+    function clearTvCharts() {
+      if (state.tvMain) {
+        state.tvMain.remove();
+        state.tvMain = null;
+      }
+      state.tvPanels.forEach((c) => c.remove());
+      state.tvPanels = [];
+    }
+
+    function renderChartsTab() {
+      const bars = generateOhlcvBars(state.interval);
+      const closes = bars.map((b) => b.close);
+      const times = bars.map((b) => b.time);
+      const rsi = calcRsi(closes, 14);
+      const ema12 = calcEma(closes, 12);
+      const ema26 = calcEma(closes, 26);
+      const macd = closes.map((_, i) => (ema12[i] !== null && ema26[i] !== null ? ema12[i] - ema26[i] : null));
+      const latestRsi = rsi[rsi.length - 1] || 50;
+      const latestMacd = macd[macd.length - 1] || 0;
+
+      byId('chartTitleHeading').textContent = `${state.symbol} / ${state.interval}`;
+      byId('chartSpotSub').textContent = `₹${fmt(closes[closes.length - 1])} · Synced with Option Chain`;
+
+      byId('technicalSummaryCards').innerHTML = [
+        ['RSI (14)', latestRsi.toFixed(1), latestRsi > 70 ? 'Overbought' : latestRsi < 30 ? 'Oversold' : 'Neutral momentum'],
+        ['MACD Line', latestMacd.toFixed(2), latestMacd >= 0 ? 'Bullish impulse' : 'Bearish impulse'],
+        ['ATM Implied Vol', `${getAtmRow().iv.toFixed(1)}%`, `Expiry ${state.expiry}`]
+      ]
+        .map(
+          ([t, v, d]) =>
+            `<div class="surface rounded-xl p-4"><p class="text-xs muted">${t}</p><p class="text-xl font-bold gold mono mt-2">${v}</p><p class="text-xs muted mt-1">${d}</p></div>`
+        )
+        .join('');
+
+      clearTvCharts();
+      const host = byId('tvMainChart');
+      if (!window.LightweightCharts) {
+        host.innerHTML = '<div class="p-8 text-center muted text-xs">Lightweight Charts CDN unavailable offline. Technical summary cards above remain active.</div>';
+        return;
+      }
+
+      const col = getThemeColors();
+      const mkChart = (el, h) =>
+        LightweightCharts.createChart(el, {
+          width: Math.max(el.clientWidth, 260),
+          height: h || el.clientHeight || 340,
+          layout: { background: { type: 'solid', color: col.bg }, textColor: col.text, fontFamily: 'Inter, sans-serif' },
+          grid: { vertLines: { color: col.grid }, horzLines: { color: col.grid } },
+          rightPriceScale: { borderColor: col.border },
+          timeScale: { borderColor: col.border, timeVisible: true, secondsVisible: false }
+        });
+
+      host.innerHTML = '';
+      state.tvMain = mkChart(host);
+      const cs = state.tvMain.addCandlestickSeries({
+        upColor: col.green,
+        downColor: col.red,
+        borderVisible: false,
+        wickUpColor: col.green,
+        wickDownColor: col.red
+      });
+      cs.setData(bars);
+
+      [
+        [20, col.gold],
+        [50, col.blue],
+        [100, '#a855f7']
+      ].forEach(([p, c]) => {
+        if (state.indicators.has('ema' + p)) {
+          const e = calcEma(closes, p);
+          const ser = state.tvMain.addLineSeries({ color: c, lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+          ser.setData(times.map((t, i) => (e[i] === null ? { time: t } : { time: t, value: e[i] })));
+        }
+      });
+
+      const oscs = [
+        ['rsi', 'RSI (14)'],
+        ['macd', 'MACD (12, 26)'],
+        ['volume', 'Volume']
+      ].filter(([id]) => state.indicators.has(id));
+
+      byId('tvOscillators').innerHTML = oscs
+        .map(([id, title]) => `<div class="elevated rounded-xl p-3"><div class="text-xs font-semibold mb-2">${title}</div><div class="h-[150px]" id="oscPane_${id}"></div></div>`)
+        .join('');
+
+      const linked = [state.tvMain];
+      oscs.forEach(([id]) => {
+        const c = mkChart(byId('oscPane_' + id), 150);
+        state.tvPanels.push(c);
+        linked.push(c);
+        if (id === 'rsi') {
+          const ser = c.addLineSeries({ color: col.gold, lineWidth: 2, priceLineVisible: false });
+          ser.setData(times.map((t, i) => (rsi[i] === null ? { time: t } : { time: t, value: rsi[i] })));
+        } else if (id === 'macd') {
+          const ser = c.addLineSeries({ color: col.blue, lineWidth: 2, priceLineVisible: false });
+          ser.setData(times.map((t, i) => (macd[i] === null ? { time: t } : { time: t, value: macd[i] })));
+        } else if (id === 'volume') {
+          const ser = c.addHistogramSeries({ priceLineVisible: false, priceFormat: { type: 'volume' } });
+          ser.setData(bars.map((b) => ({ time: b.time, value: b.volume, color: b.close >= b.open ? col.green : col.red })));
+        }
+      });
+
+      linked.forEach((c) => c.timeScale().fitContent());
+    }
+
+    // =========================================================================
+    // 9. BEGINNER USER MANUAL & WEBSITE INFO CONTENT
+    // =========================================================================
+    const INFO_TABS_HTML = {
+      howto: `
+        <div class="grid md:grid-cols-2 gap-4 text-xs leading-6">
+          <div class="elevated rounded-xl p-4"><strong class="blue">Step 1 · Choose Index &amp; Expiry</strong><p class="muted mt-1">Select NIFTY, BANKNIFTY, FINNIFTY, SENSEX, or a stock from the top bar and pick your target weekly/monthly expiry.</p></div>
+          <div class="elevated rounded-xl p-4"><strong class="blue">Step 2 · Pick or Build a Strategy</strong><p class="muted mt-1">Choose from 24+ ready-made Bullish, Bearish, Neutral, or Volatility templates, or click B/S on the Option Chain to add custom legs.</p></div>
+          <div class="elevated rounded-xl p-4"><strong class="blue">Step 3 · Simulate Probability &amp; P&amp;L</strong><p class="muted mt-1">Drag the Target Spot, Days Elapsed (T+N), and IV Offset sliders to see how both the blue Target Date curve and green/red Expiry curve react.</p></div>
+          <div class="elevated rounded-xl p-4"><strong class="blue">Step 4 · Confirm with OI &amp; FII Data</strong><p class="muted mt-1">Open the Open Interest &amp; FII tab to verify support (Put OI), resistance (Call OI), Max Pain, and institutional positioning.</p></div>
+        </div>`,
+      services: `
+        <div class="grid md:grid-cols-3 gap-4 text-xs leading-6">
+          <div class="elevated rounded-xl p-4"><strong class="green">Risk-Before-Reward Clarity</strong><p class="muted mt-1">Every strategy instantly displays Max Profit, Max Loss, Estimated Margin, and exact Breakeven levels so beginners never take blind risk.</p></div>
+          <div class="elevated rounded-xl p-4"><strong class="gold">Probability-First Math (POP &amp; SD)</strong><p class="muted mt-1">Uses log-normal Black-Scholes math to compute exact Probability of Profit and 1SD/2SD expected move ranges automatically.</p></div>
+          <div class="elevated rounded-xl p-4"><strong class="blue">All-in-One Institutional Layout</strong><p class="muted mt-1">Unifies Strategy Builder, Option Chain, Open Interest, FII/DII Sentiment, Positions, and Technical Charts from a single synchronized spot price.</p></div>
+        </div>`,
+      importance: `
+        <div class="space-y-3 text-xs leading-6">
+          <div class="elevated rounded-xl p-4"><strong class="gold">Why We Created Aurelius AI</strong><p class="muted mt-1">Over 90% of retail F&amp;O participants struggle with position sizing, time decay (Theta), and unbounded short-option risk. Aurelius AI turns institutional derivatives math into a visual, zero-risk simulator where anyone can test strategies before deploying capital.</p></div>
+          <div class="elevated rounded-xl p-4"><strong class="blue">Future Need &amp; Roadmap</strong><p class="muted mt-1">As Indian index options volumes expand, probability-driven risk terminals are becoming essential. Future upgrades include live NSE/BSE broker WebSocket feeds, Python/NumPy historical strategy backtesting, and automated Greek-hedging alerts.</p></div>
+        </div>`
+    };
+
+    const BEGINNER_MANUAL_HTML = `
+      <div class="grid md:grid-cols-2 gap-4 text-xs leading-6">
+        <div class="surface rounded-xl p-5">
+          <h3 class="font-bold text-sm blue mb-2">1. How to Read the Payoff Graph</h3>
+          <ul class="space-y-1.5 muted list-disc pl-4">
+            <li><strong class="green">Green / Red Line (On Expiry):</strong> Your exact profit or loss if you hold the strategy until expiry day.</li>
+            <li><strong class="blue">Blue Line (On Target Date):</strong> Your estimated P&amp;L before expiry using Black-Scholes time value. Move the <strong>Days Elapsed</strong> slider to watch Theta decay pull the blue line toward the expiry line!</li>
+            <li><strong class="gold">Background Bars (OI Overlay):</strong> Tall green bars show strong Put OI (support); tall red bars show strong Call OI (resistance).</li>
+          </ul>
+        </div>
+        <div class="surface rounded-xl p-5">
+          <h3 class="font-bold text-sm gold mb-2">2. Probability of Profit (POP) &amp; 1SD / 2SD</h3>
+          <ul class="space-y-1.5 muted list-disc pl-4">
+            <li><strong>POP (%):</strong> The statistical chance that your strategy finishes above ₹0 at expiry, computed from ATM Implied Volatility and days left.</li>
+            <li><strong>1 SD (68.2%):</strong> Roughly 68% of the time, the index stays inside the -1SD to +1SD dashed lines by expiry.</li>
+            <li><strong>2 SD (95.4%):</strong> Extreme tail-move boundary. Credit spreads sold outside 1SD generally have higher POP but lower Reward/Risk.</li>
+          </ul>
+        </div>
+        <div class="surface rounded-xl p-5">
+          <h3 class="font-bold text-sm green mb-2">3. Choosing the Right Strategy Category</h3>
+          <ul class="space-y-1.5 muted list-disc pl-4">
+            <li><strong>Bullish (Expecting Up Move):</strong> Start with <em>Bull Call Spread</em> or <em>Bull Put Spread</em> for defined risk.</li>
+            <li><strong>Bearish (Expecting Down Move):</strong> Use <em>Bear Put Spread</em> or <em>Bear Call Spread</em> instead of naked short calls.</li>
+            <li><strong>Neutral (Sideways Market):</strong> Use <em>Short Iron Condor</em> or <em>Iron Butterfly</em> to earn Theta decay with capped loss.</li>
+            <li><strong>Others (Big Move Expected):</strong> Use <em>Long Straddle</em> or <em>Long Strangle</em> before major events (RBI, Budget, Results).</li>
+          </ul>
+        </div>
+        <div class="surface rounded-xl p-5">
+          <h3 class="font-bold text-sm red mb-2">4. Option Greeks Made Simple</h3>
+          <ul class="space-y-1.5 muted list-disc pl-4">
+            <li><strong>Delta (Δ):</strong> How much your strategy makes/loses for every +1 point rise in NIFTY.</li>
+            <li><strong>Theta (Θ):</strong> Daily time decay. Positive Theta means time passing helps you; negative Theta means you need a fast move.</li>
+            <li><strong>Vega (ν):</strong> Sensitivity to Implied Volatility (IV). Test this using the <strong>IV Offset</strong> slider!</li>
+            <li><strong>Gamma (Γ):</strong> How fast Delta accelerates near expiry—highest at the ATM strike.</li>
+          </ul>
+        </div>
+      </div>`;
+
+    // =========================================================================
+    // 10. THREE.JS 3D SCENES (STAGE 1 VOLATILITY PORTAL + STAGE 2 LOGIN)
+    // =========================================================================
+    const Intro3DScene = {
+      renderer: null,
+      rafId: null,
+      resizeHandler: null,
+      yaw: 0.35,
+      pitch: 0.38,
+      dragging: false,
+      lx: 0,
+      ly: 0,
+
+      start() {
+        this.stop();
+        const host = byId('intro3DCanvasHost');
+        if (!host || !window.THREE) return;
+        host.innerHTML = '';
+
+        const w = host.clientWidth || window.innerWidth;
+        const h = host.clientHeight || window.innerHeight;
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x070a10, 0.025);
+        const camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 140);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        host.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const l1 = new THREE.PointLight(0x22c55e, 2.2, 60);
+        l1.position.set(-10, 12, 10);
+        scene.add(l1);
+        const l2 = new THREE.PointLight(0x3b82f6, 2.0, 60);
+        l2.position.set(12, 10, -8);
+        scene.add(l2);
+
+        // 3D Volatility Surface Wireframe + Glowing Nodes
+        const segX = 32;
+        const segZ = 20;
+        const planeGeo = new THREE.PlaneGeometry(34, 22, segX, segZ);
+        planeGeo.rotateX(-Math.PI / 2);
+        const planeMat = new THREE.MeshStandardMaterial({
+          color: 0x10b981,
+          emissive: 0x064e3b,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.48
+        });
+        const surface = new THREE.Mesh(planeGeo, planeMat);
+        surface.position.y = -2.2;
+        scene.add(surface);
+
+        // Rising/Falling 3D Candlestick Skyline
+        const bars = [];
+        const barGeo = new THREE.BoxGeometry(0.65, 1, 0.65);
+        for (let i = 0; i < 16; i++) {
+          const mat = new THREE.MeshStandardMaterial({
+            color: i % 3 === 0 ? 0xd4af37 : 0x22c55e,
+            emissive: i % 3 === 0 ? 0x5c460a : 0x0f3d24,
+            roughness: 0.25,
+            metalness: 0.55
+          });
+          const mesh = new THREE.Mesh(barGeo, mat);
+          mesh.position.set((i - 7.5) * 1.45, -2.2, 0);
+          scene.add(mesh);
+          bars.push({ mesh, mat, i, prevH: 2 });
+        }
+
+        const dom = renderer.domElement;
+        dom.addEventListener('mousedown', (e) => { this.dragging = true; this.lx = e.clientX; this.ly = e.clientY; });
+        window.addEventListener('mousemove', (e) => {
+          if (!this.dragging) return;
+          this.yaw -= (e.clientX - this.lx) * 0.006;
+          this.pitch = Math.max(0.15, Math.min(0.9, this.pitch + (e.clientY - this.ly) * 0.005));
+          this.lx = e.clientX;
+          this.ly = e.clientY;
+        });
+        window.addEventListener('mouseup', () => { this.dragging = false; });
+
+        this.renderer = renderer;
+        this.resizeHandler = debounce(() => {
+          if (!this.renderer) return;
+          const nw = host.clientWidth || window.innerWidth;
+          const nh = host.clientHeight || window.innerHeight;
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          this.renderer.setSize(nw, nh);
+        }, 120);
+        window.addEventListener('resize', this.resizeHandler);
+
+        const pos = planeGeo.attributes.position;
+        const t0 = performance.now();
+
+        const animate = (now) => {
+          this.rafId = requestAnimationFrame(animate);
+          const t = Math.max(0, (now - t0) * 0.001);
+          const amp = state.regime === 'expansion' ? 1.85 : state.regime === 'pin' ? 0.45 : 1.0;
+
+          if (!this.dragging) this.yaw += 0.0018;
+          const r = 20;
+          camera.position.set(
+            Math.sin(this.yaw) * Math.cos(this.pitch) * r,
+            Math.sin(this.pitch) * r + 1.4,
+            Math.cos(this.yaw) * Math.cos(this.pitch) * r
+          );
+          camera.lookAt(0, -0.5, 0);
+
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const z = pos.getZ(i);
+            const y = (Math.sin(x * 0.35 + t * 1.4) * Math.cos(z * 0.35 + t) * 1.6 + Math.sin((x + z) * 0.2 - t) * 0.6) * amp;
+            pos.setY(i, y);
+          }
+          pos.needsUpdate = true;
+
+          bars.forEach((b) => {
+            const hVal = Math.max(0.5, (2.2 + Math.sin(t * 1.8 + b.i * 0.55) * 1.4 * amp + 1.2));
+            const up = hVal >= b.prevH;
+            b.prevH = hVal;
+            b.mesh.scale.y = hVal;
+            b.mesh.position.y = -2.2 + hVal / 2;
+            if (b.i % 3 !== 0) {
+              b.mat.color.setHex(up ? 0x22c55e : 0xef4444);
+              b.mat.emissive.setHex(up ? 0x0f3d24 : 0x5c1822);
+            }
+          });
+
+          renderer.render(scene, camera);
+        };
+        this.rafId = requestAnimationFrame(animate);
+      },
+
+      stop() {
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        if (this.resizeHandler) window.removeEventListener('resize', this.resizeHandler);
+        this.resizeHandler = null;
+        if (this.renderer) this.renderer.dispose();
+        this.renderer = null;
+      }
+    };
+
+    const Login3DScene = {
+      renderer: null,
+      rafId: null,
+      resizeHandler: null,
+      mouseHandler: null,
+      mx: 0,
+      my: 0,
+
+      start() {
+        this.stop();
+        const host = byId('login3DCanvasHost');
+        if (!host || !window.THREE) return;
+        host.innerHTML = '';
+
+        const w = host.clientWidth || window.innerWidth;
+        const h = host.clientHeight || window.innerHeight;
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x070a10, 0.025);
+        const camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 140);
+        camera.position.set(0, 3.0, 19);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        host.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const gLight = new THREE.PointLight(0xd4af37, 2.1, 60);
+        gLight.position.set(0, 11, 11);
+        scene.add(gLight);
+
+        const grid = new THREE.GridHelper(50, 28, 0xd4af37, 0x1e293b);
+        grid.position.y = -5.4;
+        scene.add(grid);
+
+        const mkTowers = (xOffset, color, emissive) => {
+          const grp = new THREE.Group();
+          grp.position.set(xOffset, -5.4, -1);
+          const list = [];
+          for (let i = 0; i < 6; i++) {
+            const mesh = new THREE.Mesh(
+              new THREE.BoxGeometry(0.95, 1, 0.95),
+              new THREE.MeshStandardMaterial({ color, emissive, roughness: 0.25, metalness: 0.5 })
+            );
+            mesh.position.set((i % 2) * 1.4 - 0.7, 1, Math.floor(i / 2) * 1.5 - 1.5);
+            grp.add(mesh);
+            list.push({ mesh, phase: i * 0.75 });
+          }
+          scene.add(grp);
+          return list;
+        };
+        const buyBars = mkTowers(-9.2, 0x22c55e, 0x0f3d24);
+        const sellBars = mkTowers(9.2, 0xef4444, 0x5c1822);
+
+        const chainGrp = new THREE.Group();
+        chainGrp.position.set(0, 0.8, -5.5);
+        const strikes = ['25,550', '25,600', '25,650', '25,700', '25,750'];
+        const rows = strikes.map((st, idx) => {
+          const rg = new THREE.Group();
+          const yPos = (2 - idx) * 1.2;
+          rg.position.set(0, yPos, 0);
+          const ce = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 0.2), new THREE.MeshStandardMaterial({ color: 0x22c55e, transparent: true, opacity: 0.7 }));
+          ce.position.x = -3.2;
+          const mid = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 0.25), new THREE.MeshStandardMaterial({ color: 0xd4af37, transparent: true, opacity: 0.85 }));
+          const pe = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 0.2), new THREE.MeshStandardMaterial({ color: 0xef4444, transparent: true, opacity: 0.7 }));
+          pe.position.x = 3.2;
+          rg.add(ce, mid, pe);
+          chainGrp.add(rg);
+          return { rg, yPos, strike: st };
+        });
+        scene.add(chainGrp);
+
+        const reticle = new THREE.Mesh(
+          new THREE.RingGeometry(0.45, 0.62, 24),
+          new THREE.MeshBasicMaterial({ color: 0xebd073, side: THREE.DoubleSide })
+        );
+        reticle.position.set(-3.2, 0.8, -4.5);
+        scene.add(reticle);
+
+        this.renderer = renderer;
+        this.mouseHandler = (e) => {
+          this.mx = (e.clientX / window.innerWidth - 0.5) * 2;
+          this.my = (e.clientY / window.innerHeight - 0.5) * 2;
+        };
+        window.addEventListener('mousemove', this.mouseHandler);
+        this.resizeHandler = debounce(() => {
+          if (!this.renderer) return;
+          const nw = host.clientWidth || window.innerWidth;
+          const nh = host.clientHeight || window.innerHeight;
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          this.renderer.setSize(nw, nh);
+        }, 120);
+        window.addEventListener('resize', this.resizeHandler);
+
+        const tickerEl = byId('login3DActionTicker');
+        const t0 = performance.now();
+        let lastIdx = -1;
+
+        const animate = (now) => {
+          this.rafId = requestAnimationFrame(animate);
+          const t = Math.max(0, (now - t0) * 0.001);
+          camera.position.x += (this.mx * 2.2 - camera.position.x) * 0.04;
+          camera.position.y += (3.0 - this.my * 1.0 - camera.position.y) * 0.04;
+          camera.lookAt(0, 0.4, -3);
+
+          buyBars.forEach((b) => {
+            const hh = Math.max(0.6, 2.4 + Math.sin(t * 2 + b.phase) * 1.4);
+            b.mesh.scale.y = hh;
+            b.mesh.position.y = hh / 2;
+          });
+          sellBars.forEach((b) => {
+            const hh = Math.max(0.6, 2.4 + Math.cos(t * 2 + b.phase) * 1.4);
+            b.mesh.scale.y = hh;
+            b.mesh.position.y = hh / 2;
+          });
+
+          const activeIdx = ((Math.floor(t / 2.8) % rows.length) + rows.length) % rows.length;
+          const activeRow = rows[activeIdx];
+          if (activeRow) {
+            rows.forEach((r, idx) => {
+              r.rg.position.z += ((idx === activeIdx ? 1.1 : 0) - r.rg.position.z) * 0.1;
+            });
+            const isBuy = activeIdx % 2 === 0;
+            reticle.position.x += ((isBuy ? -3.2 : 3.2) - reticle.position.x) * 0.14;
+            reticle.position.y += ((activeRow.yPos + 0.8) - reticle.position.y) * 0.14;
+            if (tickerEl && activeIdx !== lastIdx) {
+              lastIdx = activeIdx;
+              tickerEl.textContent = `${isBuy ? 'BUY CLICK · CE' : 'SELL CLICK · PE'} · Opening Option Chain NIFTY ${activeRow.strike}`;
+            }
+          }
+          renderer.render(scene, camera);
+        };
+        this.rafId = requestAnimationFrame(animate);
+      },
+
+      stop() {
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        if (this.resizeHandler) window.removeEventListener('resize', this.resizeHandler);
+        this.resizeHandler = null;
+        if (this.mouseHandler) window.removeEventListener('mousemove', this.mouseHandler);
+        this.mouseHandler = null;
+        if (this.renderer) this.renderer.dispose();
+        this.renderer = null;
+      }
+    };
+
+    // =========================================================================
+    // 11. STAGE & TAB ROUTING + PYTHON/NUMPY LOGIN VALIDATION
+    // =========================================================================
+    const PYTHON_AUTH_SNIPPET = `import numpy as np, hashlib
+
+MAX_ATTEMPTS = 3
+EXPECTED_HASH = hashlib.sha256(b"aurelius123").hexdigest()
+
+def verify_login_session(submissions):
+    attempts = 0
+    while attempts < MAX_ATTEMPTS:
+        email, phone, password = submissions[attempts]
+        digits = np.array([ch.isdigit() for ch in phone], dtype=np.int8)
+        phone_ok = int(np.sum(digits)) >= 10
+        email_ok = ("@" in email) and ("." in email.split("@")[-1])
+        pwd_hash = hashlib.sha256(password.encode()).hexdigest()
+        pwd_ok = bool(np.array_equal(
+            np.frombuffer(pwd_hash.encode(), dtype=np.uint8),
+            np.frombuffer(EXPECTED_HASH.encode(), dtype=np.uint8)
+        ))
+        if email_ok and phone_ok and pwd_ok:
+            return {"status": "GRANTED", "attempts_used": attempts + 1}
+        attempts += 1
+    return {"status": "LOCKED", "attempts_used": attempts}`;
+
+    function goToStage(nextStage, initialTerminalTab = null) {
+      state.stage = nextStage;
+      Intro3DScene.stop();
+      Login3DScene.stop();
+
+      ['stage3DIntro', 'stageLogin', 'stageInfoGuide', 'stageTerminal'].forEach((id) => {
+        byId(id).classList.add('hidden');
+      });
+
+      if (nextStage === 'intro3d') {
+        byId('stage3DIntro').classList.remove('hidden');
+        Intro3DScene.start();
+      } else if (nextStage === 'login') {
+        byId('stageLogin').classList.remove('hidden');
+        Login3DScene.start();
+      } else if (nextStage === 'info') {
+        byId('stageInfoGuide').classList.remove('hidden');
+      } else if (nextStage === 'terminal') {
+        byId('stageTerminal').classList.remove('hidden');
+        switchTerminalTab(initialTerminalTab || state.activeTab);
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function switchTerminalTab(tabName) {
+      state.activeTab = tabName;
+      const labels = {
+        strategy: 'Strategy Builder',
+        oi: 'Open Interest & FII/DII',
+        chain: 'Option Chain',
+        positions: 'Positions',
+        charts: 'Charts & Indicators',
+        manual: 'Beginner User Manual'
+      };
+      byId('headerModuleLabel').textContent = labels[tabName] || 'Terminal';
+
+      document.querySelectorAll('#terminalTabs [role="tab"]').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('[data-panel]').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.dataset.panel !== tabName);
+      });
+
+      if (tabName === 'strategy') renderBuilderAndAnalytics();
+      else if (tabName === 'oi') renderOiAndFiiTab();
+      else if (tabName === 'chain') renderOptionChainTab();
+      else if (tabName === 'positions') renderPositionsTab();
+      else if (tabName === 'charts') renderChartsTab();
+    }
+
+    function updateLoginUi() {
+      const left = Math.max(0, MAX_LOGIN_ATTEMPTS - state.loginAttempts);
+      byId('loginAttemptsBadge').textContent = `Attempts left: ${left} / ${MAX_LOGIN_ATTEMPTS}`;
+      byId('loginSubmitBtn').disabled = state.loginLocked;
+      byId('loginSubmitBtn').style.opacity = state.loginLocked ? '0.5' : '1';
+      byId('resetAttemptsBtn').classList.toggle('hidden', !state.loginLocked);
+    }
+
+    function onLoginSubmit(e) {
+      e.preventDefault();
+      if (state.loginLocked) {
+        showNotice('loginNotice', 'Account locked after 3 failed attempts. Click Reset to try again.');
+        return;
+      }
+      const email = byId('loginEmail').value.trim();
+      const phone = byId('loginPhone').value.replace(/\D/g, '');
+      const pwd = byId('loginPassword').value;
+      const rules = [
+        { ok: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), msg: 'Enter a valid email address.' },
+        { ok: phone.length >= 10 && phone.length <= 13, msg: 'Enter a valid 10-digit phone number.' },
+        { ok: pwd === DEMO_PASSWORD, msg: `Incorrect password. Demo password is "${DEMO_PASSWORD}".` }
+      ];
+
+      let i = 0;
+      let err = '';
+      while (i < rules.length) {
+        if (!rules[i].ok) {
+          err = rules[i].msg;
+          break;
+        }
+        i += 1;
+      }
+
+      if (err) {
+        state.loginAttempts += 1;
+        let rem = MAX_LOGIN_ATTEMPTS - state.loginAttempts;
+        while (rem <= 0 && !state.loginLocked) {
+          state.loginLocked = true;
+          break;
+        }
+        updateLoginUi();
+        showNotice('loginNotice', state.loginLocked ? `${err} Locked after 3 attempts.` : `${err} (${rem} attempt${rem === 1 ? '' : 's'} left)`);
+        return;
+      }
+
+      hideNotice('loginNotice');
+      goToStage('info');
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      byId('themeToggleBtn').textContent = state.theme === 'light' ? '☾' : '☀';
+      try { localStorage.setItem('aurelius_v2_theme', state.theme); } catch (err) {}
+      if (state.stage === 'terminal') switchTerminalTab(state.activeTab);
+    }
+
+    // =========================================================================
+    // 12. EVENT BINDING & BOOTSTRAP
+    // =========================================================================
+    function bindEvents() {
+      // Stage 1 (3D Volatility Portal)
+      byId('enterLoginFrom3D').onclick = () => goToStage('login');
+      byId('skipIntroToLogin').onclick = () => goToStage('login');
+      document.querySelectorAll('.regime-btn').forEach((btn) => {
+        btn.onclick = () => {
+          state.regime = btn.dataset.regime;
+          document.querySelectorAll('.regime-btn').forEach((b) => {
+            const on = b === btn;
+            b.className = on
+              ? 'regime-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-emerald-400/60 bg-emerald-500/20 text-emerald-300'
+              : 'regime-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-white/15 bg-white/5 text-slate-300';
+          });
+          const map = {
+            normal: ['VOLATILITY SURFACE · CALM CONTANGO', '68.4%', '+4.2% Term Contango', '+₹2,840 Cr'],
+            expansion: ['VOLATILITY SURFACE · EXPANSION SHOCK', '89.2%', '+11.8% Front-Month Spike', '-₹1,420 Cr'],
+            pin: ['VOLATILITY SURFACE · GAMMA PINNING', '34.1%', '-2.1% Crush Regime', '+₹4,610 Cr']
+          }[state.regime];
+          byId('regimePillStatus').textContent = map[0];
+          byId('portalIvRank').textContent = map[1];
+          byId('portalIvNote').textContent = map[2];
+          byId('portalGex').textContent = map[3];
+        };
+      });
+
+      // Stage 2 (3D Login)
+      byId('loginForm').addEventListener('submit', onLoginSubmit);
+      byId('fillDemoLoginBtn').onclick = () => {
+        byId('loginEmail').value = 'trader@aurelius.ai';
+        byId('loginPhone').value = '+91 98765 43210';
+        byId('loginPassword').value = DEMO_PASSWORD;
+        hideNotice('loginNotice');
+      };
+      byId('resetAttemptsBtn').onclick = () => {
+        state.loginAttempts = 0;
+        state.loginLocked = false;
+        hideNotice('loginNotice');
+        updateLoginUi();
+      };
+      byId('togglePyAuthBtn').onclick = () => {
+        const hidden = byId('pyAuthCodeBox').classList.toggle('hidden');
+        byId('pyAuthChevron').textContent = hidden ? '▾' : '▴';
+      };
+      byId('backTo3DIntro').onclick = () => goToStage('intro3d');
+
+      // Stage 3 (Website Info & User Guide Hub)
+      byId('launchTerminalFromInfoTop').onclick = () => goToStage('terminal', 'strategy');
+      byId('launchTerminalFromInfoHero').onclick = () => goToStage('terminal', 'strategy');
+      document.querySelectorAll('[data-jump-tab]').forEach((card) => {
+        card.onclick = () => goToStage('terminal', card.dataset.jumpTab);
+      });
+      document.querySelectorAll('[data-info-tab]').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('[data-info-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+          byId('infoTabContent').innerHTML = INFO_TABS_HTML[btn.dataset.infoTab];
+        };
+      });
+
+      // Stage 4 (Terminal Navigation & Controls)
+      document.querySelectorAll('#terminalTabs [role="tab"]').forEach((btn) => {
+        btn.onclick = () => switchTerminalTab(btn.dataset.tab);
+      });
+      byId('openInfoHubBtn').onclick = () => goToStage('info');
+      byId('replay3DPortalBtn').onclick = () => goToStage('intro3d');
+      byId('themeToggleBtn').onclick = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+
+      byId('resetDemoBtn').onclick = () => {
+        state.symbol = 'NIFTY';
+        state.shift = 0;
+        state.expiry = '22 Dec 2026';
+        state.targetSpotPct = 0;
+        state.daysElapsed = 0;
+        state.ivOffset = 0;
+        byId('targetSpotSlider').value = '0';
+        byId('ivOffsetSlider').value = '0';
+        buildChain();
+        loadStrategyById('bull_call_spread');
+        switchTerminalTab('strategy');
+      };
+
+      byId('globalSymbolSelect').onchange = (e) => {
+        state.symbol = e.target.value;
+        state.shift = 0;
+        buildChain();
+        loadStrategyById(state.activeStratId || 'bull_call_spread');
+        if (state.activeTab !== 'strategy') switchTerminalTab(state.activeTab);
+      };
+
+      byId('globalExpirySelect').onchange = (e) => {
+        state.expiry = e.target.value;
+        state.daysElapsed = 0;
+        buildChain();
+        state.legs.forEach((l) => {
+          const row = state.chain.find((r) => r.strike === l.strike);
+          if (row) l.price = +row[l.type.toLowerCase()].price.toFixed(2);
+        });
+        switchTerminalTab(state.activeTab);
+      };
+
+      byId('refreshSimBtn').onclick = () => {
+        state.shift += (createRng(hashStr(state.symbol + Date.now()))() - 0.5) * 0.008;
+        buildChain();
+        switchTerminalTab(state.activeTab);
+      };
+
+      // Strategy Category & Quick Controls
+      document.querySelectorAll('[data-strat-cat]').forEach((btn) => {
+        btn.onclick = () => {
+          state.stratCategory = btn.dataset.stratCat;
+          document.querySelectorAll('[data-strat-cat]').forEach((b) => b.classList.toggle('selected', b === btn));
+          renderStrategyLibrary();
+        };
+      });
+
+      byId('jumpToStrategyManual').onclick = () => switchTerminalTab('manual');
+      byId('clearLegsBtn').onclick = () => {
+        state.legs = [];
+        byId('activeStratName').textContent = '· Empty';
+        renderBuilderAndAnalytics();
+      };
+      byId('resetLegPricesBtn').onclick = () => {
+        state.legs.forEach((l) => {
+          const row = state.chain.find((r) => r.strike === l.strike);
+          if (row) l.price = +row[l.type.toLowerCase()].price.toFixed(2);
+        });
+        renderBuilderAndAnalytics();
+      };
+
+      const shiftAllLegs = (dir) => {
+        const step = INSTRUMENTS[state.symbol].step;
+        state.legs.forEach((l) => {
+          l.strike = Math.max(step, l.strike + dir * step);
+          const row = state.chain.find((r) => r.strike === l.strike);
+          l.price = +(row ? row[l.type.toLowerCase()].price : priceOptionBS(getSpot(), l.strike, getAtmRow().iv, l.type, getDte() / 365).price).toFixed(2);
+        });
+        renderBuilderAndAnalytics();
+      };
+      byId('shiftDownBtn').onclick = () => shiftAllLegs(-1);
+      byId('shiftUpBtn').onclick = () => shiftAllLegs(1);
+
+      const adjustWidth = (dir) => {
+        if (state.legs.length < 2) return;
+        const step = INSTRUMENTS[state.symbol].step;
+        const avg = state.legs.reduce((s, l) => s + l.strike, 0) / state.legs.length;
+        state.legs.forEach((l) => {
+          if (l.strike >= avg) l.strike += dir * step;
+          else l.strike = Math.max(step, l.strike - dir * step);
+          const row = state.chain.find((r) => r.strike === l.strike);
+          l.price = +(row ? row[l.type.toLowerCase()].price : priceOptionBS(getSpot(), l.strike, getAtmRow().iv, l.type, getDte() / 365).price).toFixed(2);
+        });
+        renderBuilderAndAnalytics();
+      };
+      byId('widthWideBtn').onclick = () => adjustWidth(1);
+      byId('widthNarrowBtn').onclick = () => adjustWidth(-1);
+
+      byId('quickAddCeBtn').onclick = () => addContractLeg('BUY', 'CE', getAtmRow().strike);
+      byId('quickAddPeBtn').onclick = () => addContractLeg('BUY', 'PE', getAtmRow().strike);
+      byId('saveStrategyLocalBtn').onclick = () => {
+        showNotice('strategyNotice', 'Strategy synced to Positions tab!');
+        renderPositionsTab();
+      };
+
+      // Calculator Sub-tabs & Sliders
+      document.querySelectorAll('[data-calc-view]').forEach((btn) => {
+        btn.onclick = () => {
+          state.calcView = btn.dataset.calcView;
+          document.querySelectorAll('[data-calc-view]').forEach((b) => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('[data-calc-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.calcPanel !== state.calcView));
+          if (state.calcView === 'payoff') renderBuilderAndAnalytics();
+        };
+      });
+
+      byId('toggleOiOverlay').onchange = (e) => {
+        state.showOiOverlay = e.target.checked;
+        renderBuilderAndAnalytics();
+      };
+      byId('multiplyLotToggle').onchange = (e) => {
+        state.multiplyByLot = e.target.checked;
+        renderBuilderAndAnalytics();
+      };
+
+      byId('targetSpotSlider').oninput = (e) => {
+        state.targetSpotPct = +e.target.value;
+        renderBuilderAndAnalytics();
+      };
+      byId('resetTargetSpot').onclick = () => {
+        state.targetSpotPct = 0;
+        byId('targetSpotSlider').value = '0';
+        renderBuilderAndAnalytics();
+      };
+
+      byId('targetDteSlider').oninput = (e) => {
+        state.daysElapsed = +e.target.value;
+        renderBuilderAndAnalytics();
+      };
+      byId('resetTargetDte').onclick = () => {
+        state.daysElapsed = 0;
+        byId('targetDteSlider').value = '0';
+        renderBuilderAndAnalytics();
+      };
+
+      byId('ivOffsetSlider').oninput = (e) => {
+        state.ivOffset = +e.target.value;
+        renderBuilderAndAnalytics();
+      };
+      byId('resetIvOffset').onclick = () => {
+        state.ivOffset = 0;
+        byId('ivOffsetSlider').value = '0';
+        renderBuilderAndAnalytics();
+      };
+
+      // OI & FII Controls
+      document.querySelectorAll('[data-oi-range]').forEach((btn) => {
+        btn.onclick = () => {
+          state.oiRange = +btn.dataset.oiRange;
+          document.querySelectorAll('[data-oi-range]').forEach((b) => b.classList.toggle('selected', b === btn));
+          renderOiMainChart();
+        };
+      });
+      byId('resetOiFilters').onclick = () => {
+        state.oiRange = 8;
+        document.querySelectorAll('[data-oi-range]').forEach((b) => b.classList.toggle('selected', b.dataset.oiRange === '8'));
+        renderOiMainChart();
+      };
+      document.querySelectorAll('.fii-part, .fii-seg').forEach((chk) => {
+        chk.onchange = renderFiiTable;
+      });
+      byId('resetFiiFilters').onclick = () => {
+        document.querySelectorAll('.fii-part, .fii-seg').forEach((c) => { c.checked = true; });
+        renderFiiTable();
+      };
+
+      // Option Chain & Positions
+      byId('chainRangeSelect').onchange = (e) => {
+        state.chainRange = +e.target.value;
+        renderOptionChainTab();
+      };
+      byId('syncPosFromBuilder').onclick = () => renderPositionsTab();
+
+      // Charts Tab Controls
+      document.querySelectorAll('[data-interval]').forEach((btn) => {
+        btn.onclick = () => {
+          state.interval = btn.dataset.interval;
+          document.querySelectorAll('[data-interval]').forEach((b) => b.classList.toggle('selected', b === btn));
+          renderChartsTab();
+        };
+      });
+      document.querySelectorAll('[data-indicator]').forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.dataset.indicator;
+          if (state.indicators.has(id)) state.indicators.delete(id);
+          else state.indicators.add(id);
+          btn.classList.toggle('selected', state.indicators.has(id));
+          renderChartsTab();
+        };
+      });
+
+      window.addEventListener(
+        'resize',
+        debounce(() => {
+          if (state.stage !== 'terminal') return;
+          if (state.activeTab === 'strategy') renderBuilderAndAnalytics();
+          else if (state.activeTab === 'oi') renderOiMainChart();
+          else if (state.activeTab === 'positions') renderPositionsTab();
+          else if (state.activeTab === 'charts') renderChartsTab();
+        }, 150)
+      );
+    }
+
+    function init() {
+      try {
+        const saved = localStorage.getItem('aurelius_v2_theme');
+        if (saved === 'light') applyTheme('light');
+      } catch (err) {}
+
+      byId('pyAuthCodeBox').textContent = PYTHON_AUTH_SNIPPET;
+      byId('infoTabContent').innerHTML = INFO_TABS_HTML.howto;
+      byId('inlineStrategyManualContent').innerHTML = BEGINNER_MANUAL_HTML;
+      byId('fullManualBody').innerHTML = BEGINNER_MANUAL_HTML;
+
+      buildChain();
+      renderStrategyLibrary();
+      loadStrategyById('bull_call_spread');
+      bindEvents();
+      updateLoginUi();
+
+      // Start at Stage 1: 3D Volatility Portal Intro
+      goToStage('intro3d');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
